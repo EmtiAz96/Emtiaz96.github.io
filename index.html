@@ -5,557 +5,628 @@
   <meta name="viewport"
         content="width=device-width, initial-scale=1.0">
 
-  <meta name="description"
-        content="Emtiaz Official — Programmer, Web Developer and Digital Creator.">
-
-  <meta name="theme-color" content="#080b16">
-
   <title>Emtiaz Official | Programmer & Web Developer</title>
 
+  <meta name="description"
+        content="Official portfolio of Emtiaz Ahmed Farhan, Programmer and Web Developer.">
+
+  <meta name="author" content="Emtiaz">
+
+  <link rel="canonical"
+        href="https://emtiaz96.github.io/">
+
   <link rel="stylesheet" href="style.css">
+
   <script src="script.js" defer></script>
 </head>
 
 <body>
 
-  <div class="scroll-progress"></div>
-  <div class="ambient-light ambient-one"></div>
-  <div class="ambient-light ambient-two"></div>
+  <!-- ================= NAVIGATION ================= -->
 
-  <!-- NAVIGATION -->
+  <header class="header">
+    <nav class="navbar">
 
-  <header class="site-header">
-    <div class="container nav-container">
-
-      <a class="brand" href="#home">
-        <span class="brand-logo">E</span>
-        <span>Emtiaz<span class="accent">Official</span></span>
+      <a href="#home" class="logo">
+        Emtiaz Official
       </a>
 
-      <nav id="navMenu" class="nav-menu">
-        <a href="#home">Home</a>
-        <a href="#about">About</a>
-        <a href="#skills">Skills</a>
-        <a href="#services">Services</a>
-        <a href="#projects">Projects</a>
-        <a href="#family">Family</a>
-        <a href="#contact">Contact</a>
-      </nav>
+      <ul class="nav-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#family">Family</a></li>
+        <li><a href="#youtube">YouTube</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
 
-      <div class="nav-actions">
-        <button id="themeToggle"
-                class="icon-button"
-                type="button"
-                aria-label="Switch theme">☾</button>
+      <button id="themeToggle"
+              class="theme-toggle"
+              aria-label="Change theme">
+        🌙
+      </button>
 
-        <button id="menuToggle"
-                class="icon-button menu-toggle"
-                type="button"
-                aria-expanded="false"
-                aria-label="Open navigation">☰</button>
-      </div>
+      <button id="menuToggle"
+              class="menu-toggle"
+              aria-label="Open menu">
+        ☰
+      </button>
 
-    </div>
+    </nav>
   </header>
 
   <main>
 
-    <!-- HERO -->
+    <!-- ================= HOME ================= -->
 
-    <section id="home" class="hero section">
-      <div class="container hero-grid">
+    <section id="home" class="hero">
 
-        <div class="hero-content">
+      <div class="hero-content">
 
-          <div class="eyebrow">
-            <span class="status-dot"></span>
-            Welcome to my official website
-          </div>
+        <p class="greeting">
+          Assalamu Alaikum
+        </p>
 
-          <h1>
-            Hello, I'm
-            <span class="gradient-text">Emtiaz</span>
-          </h1>
+        <h1>
+          I'm <span class="highlight">Emtiaz</span>
+        </h1>
 
-          <div class="typing-line">
-            <span id="typingText">Programmer</span>
-            <span class="cursor">|</span>
-          </div>
+        <h2>
+          Programmer & Web Developer
+        </h2>
 
-          <p class="hero-description">
-            I am passionate about programming, web development,
-            software creation and digital innovation.
-            Welcome to my personal digital space.
+        <p class="hero-description">
+          Welcome to my official portfolio website.
+          I love programming, web development,
+          technology and creating innovative projects.
+        </p>
+
+        <div class="hero-buttons">
+
+          <a href="#projects" class="btn primary-btn">
+            View Projects
+          </a>
+
+          <a href="#contact" class="btn secondary-btn">
+            Contact Me
+          </a>
+
+        </div>
+
+      </div>
+
+      <div class="hero-image">
+
+        <div class="portrait-ring">
+
+          <img
+            src="profile.jpg"
+            alt="Emtiaz Profile Photo"
+            class="profile-image"
+          >
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================= ABOUT ================= -->
+
+    <section id="about" class="section">
+
+      <h2 class="section-title">About Me</h2>
+
+      <div class="about-card">
+
+        <h3>Md. Emtiaz Ahmed Farhan</h3>
+
+        <p>
+          I am passionate about programming,
+          web development, software development
+          and modern technology.
+        </p>
+
+        <p>
+          My dream is to become a professional
+          programmer and build useful websites,
+          applications, games and AI projects.
+        </p>
+
+        <div class="personal-info">
+
+          <p>
+            <strong>Name:</strong>
+            Md. Emtiaz Ahmed Farhan
           </p>
 
-          <div class="button-group">
-            <a class="button primary" href="#projects">
-              Explore Projects
-            </a>
+          <p>
+            <strong>Country:</strong>
+            Bangladesh
+          </p>
 
-            <a class="button secondary" href="#contact">
-              Contact Me
-            </a>
-          </div>
+          <p>
+            <strong>Profession:</strong>
+            Programmer & Web Developer
+          </p>
 
-          <div class="voice-panel glass">
-            <h3>Voice Welcome</h3>
+          <p>
+            <strong>Birthday:</strong>
+            16 August
+          </p>
 
-            <div class="voice-options">
-              <button id="maleVoiceButton"
-                      class="small-button active"
-                      type="button"
-                      aria-pressed="true">
-                Male
-              </button>
+          <p>
+            <strong>Age:</strong>
+            <span id="age">20</span> Years
+          </p>
 
-              <button id="femaleVoiceButton"
-                      class="small-button"
-                      type="button"
-                      aria-pressed="false">
-                Female
-              </button>
-            </div>
-
-            <button id="voiceButton"
-                    class="button secondary"
-                    type="button">
-              ▶ Play Welcome Greeting
-            </button>
-
-            <p id="voiceStatus" class="muted" aria-live="polite">
-              Select a voice and press play.
-            </p>
-          </div>
-
-        </div>
-
-        <div class="hero-visual">
-          <div class="portrait-ring">
-            <img src="assets/profile.jpg"
-                 alt="Emtiaz profile photo"
-                 class="profile-image">
-          </div>
-
-          <div class="portrait-label glass">
-            <span class="status-dot"></span>
-            Programmer & Developer
-          </div>
         </div>
 
       </div>
+
     </section>
 
-    <!-- LIVE BANGLADESH TIME -->
+    <!-- ================= BIRTHDAY ================= -->
 
-    <section class="section compact">
-      <div class="container">
+    <section id="birthday" class="section">
 
-        <div class="clock-card glass">
-          <div>
-            <span class="overline">BANGLADESH LIVE TIME</span>
-            <h2 id="dhakaTime">--:--:--</h2>
-          </div>
+      <h2 class="section-title">
+        Birthday Countdown
+      </h2>
 
-          <div class="clock-date">
-            <strong id="dhakaDay">Day</strong>
-            <span id="dhakaDate">Date</span>
-          </div>
+      <div class="countdown-card">
+
+        <div class="countdown-item">
+          <span id="days">00</span>
+          <p>Days</p>
         </div>
 
-        <div id="jummaSection"
-             class="jumma-card glass"
-             hidden>
-          <span class="jumma-symbol">☾</span>
+        <div class="countdown-item">
+          <span id="hours">00</span>
+          <p>Hours</p>
+        </div>
 
-          <div>
-            <h2>Jumma Mubarak</h2>
-            <p>
-              May Allah bless this Friday with peace,
-              mercy and happiness.
-            </p>
-          </div>
+        <div class="countdown-item">
+          <span id="minutes">00</span>
+          <p>Minutes</p>
+        </div>
+
+        <div class="countdown-item">
+          <span id="seconds">00</span>
+          <p>Seconds</p>
         </div>
 
       </div>
+
     </section>
 
-    <!-- ABOUT -->
+    <!-- ================= SKILLS ================= -->
 
-    <section id="about" class="section scroll-reveal">
-      <div class="container">
+    <section id="skills" class="section">
 
-        <div class="section-heading">
-          <span class="overline">INTRODUCTION</span>
-          <h2>About Me</h2>
-          <p>My journey, ambitions and personal information.</p>
+      <h2 class="section-title">My Skills</h2>
+
+      <div class="skills-grid">
+
+        <div class="skill-card">
+          <h3>HTML</h3>
+          <p>Website structure and design.</p>
         </div>
 
-        <div class="about-card glass">
+        <div class="skill-card">
+          <h3>CSS</h3>
+          <p>Responsive and modern styling.</p>
+        </div>
+
+        <div class="skill-card">
+          <h3>JavaScript</h3>
+          <p>Interactive web development.</p>
+        </div>
+
+        <div class="skill-card">
+          <h3>Python</h3>
+          <p>Programming and automation.</p>
+        </div>
+
+        <div class="skill-card">
+          <h3>Node.js</h3>
+          <p>Backend development.</p>
+        </div>
+
+        <div class="skill-card">
+          <h3>GitHub</h3>
+          <p>Project hosting and version control.</p>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================= SERVICES ================= -->
+
+    <section id="services" class="section">
+
+      <h2 class="section-title">
+        My Services
+      </h2>
+
+      <div class="services-grid">
+
+        <div class="service-card">
+          <h3>Web Development</h3>
+          <p>
+            Modern and responsive websites.
+          </p>
+        </div>
+
+        <div class="service-card">
+          <h3>Portfolio Website</h3>
+          <p>
+            Professional personal portfolios.
+          </p>
+        </div>
+
+        <div class="service-card">
+          <h3>Website Design</h3>
+          <p>
+            Creative and user-friendly designs.
+          </p>
+        </div>
+
+        <div class="service-card">
+          <h3>Programming</h3>
+          <p>
+            Custom programming projects.
+          </p>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================= PROJECTS ================= -->
+
+    <section id="projects" class="section">
+
+      <h2 class="section-title">
+        My Projects
+      </h2>
+
+      <div class="projects-grid">
+
+        <div class="project-card">
+
           <h3>Emtiaz Official</h3>
 
           <p>
-            I am a technology enthusiast who loves learning
-            programming and building websites, applications
-            and creative digital projects.
+            My personal portfolio website.
           </p>
+
+          <a href="https://emtiaz96.github.io/"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="btn primary-btn">
+            View Project
+          </a>
+
+        </div>
+
+        <div class="project-card">
+
+          <h3>Barta Bahok</h3>
 
           <p>
-            My goal is to become a skilled software developer
-            and create useful technology for people.
+            A real-time messaging application.
           </p>
-        </div>
 
-        <div class="time-grid">
-
-          <div class="time-card glass">
-            <h3>My Live Age</h3>
-
-            <div class="counter-grid">
-              <div><strong id="ageYears">0</strong><span>Years</span></div>
-              <div><strong id="ageDays">0</strong><span>Total Days</span></div>
-              <div><strong id="ageHours">0</strong><span>Hours</span></div>
-              <div><strong id="ageMinutes">0</strong><span>Minutes</span></div>
-              <div><strong id="ageSeconds">0</strong><span>Seconds</span></div>
-            </div>
-          </div>
-
-          <div class="time-card glass">
-            <h3>Next Birthday</h3>
-
-            <div class="counter-grid">
-              <div><strong id="countdownDays">0</strong><span>Days</span></div>
-              <div><strong id="countdownHours">0</strong><span>Hours</span></div>
-              <div><strong id="countdownMinutes">0</strong><span>Minutes</span></div>
-              <div><strong id="countdownSeconds">0</strong><span>Seconds</span></div>
-            </div>
-
-            <p class="muted">16 August · Bangladesh time</p>
-          </div>
+          <button class="btn primary-btn"
+                  onclick="showProject('barta')">
+            Project Details
+          </button>
 
         </div>
+
+        <div class="project-card">
+
+          <h3>Magical Princess World</h3>
+
+          <p>
+            A magical princess-themed game project.
+          </p>
+
+          <button class="btn primary-btn"
+                  onclick="showProject('princess')">
+            Project Details
+          </button>
+
+        </div>
+
+        <div class="project-card">
+
+          <h3>Brother Sister Anime</h3>
+
+          <p>
+            A creative 2D animation project.
+          </p>
+
+          <button class="btn primary-btn"
+                  onclick="showProject('anime')">
+            Project Details
+          </button>
+
+        </div>
+
       </div>
+
     </section>
 
-    <!-- SKILLS -->
+    <!-- ================= FAMILY ================= -->
 
-    <section id="skills" class="section scroll-reveal">
-      <div class="container">
+    <section id="family" class="section">
 
-        <div class="section-heading">
-          <span class="overline">WHAT I LEARN</span>
-          <h2>My Skills</h2>
-        </div>
+      <h2 class="section-title">My Family</h2>
 
-        <div class="skills-grid">
+      <div class="family-grid">
 
-          <article class="skill-card glass">
-            <h3>HTML</h3>
-            <p>Website structure and content</p>
-          </article>
+        <div class="family-card">
 
-          <article class="skill-card glass">
-            <h3>CSS</h3>
-            <p>Responsive design and animation</p>
-          </article>
+          <img
+            src="assets/abbu.jpg"
+            alt="My Father"
+            class="family-image"
+            loading="lazy"
+          >
 
-          <article class="skill-card glass">
-            <h3>JavaScript</h3>
-            <p>Interactive websites and applications</p>
-          </article>
-
-          <article class="skill-card glass">
-            <h3>Python</h3>
-            <p>Programming and automation</p>
-          </article>
-
-          <article class="skill-card glass">
-            <h3>Node.js</h3>
-            <p>Server-side development</p>
-          </article>
-
-          <article class="skill-card glass">
-            <h3>SEO</h3>
-            <p>Search engine optimization</p>
-          </article>
+          <h3>Abbu</h3>
+          <p>My Father</p>
 
         </div>
+
+        <div class="family-card">
+
+          <img
+            src="assets/ammu.jpg"
+            alt="My Mother"
+            class="family-image"
+            loading="lazy"
+          >
+
+          <h3>Ammu</h3>
+          <p>My Mother</p>
+
+        </div>
+
+        <div class="family-card">
+
+          <img
+            src="assets/meghla.jpg"
+            alt="Meghla"
+            class="family-image"
+            loading="lazy"
+          >
+
+          <h3>Meghla</h3>
+          <p>My Sister</p>
+
+        </div>
+
+        <div class="family-card">
+
+          <img
+            src="eva.png"
+            alt="Eva"
+            class="family-image"
+            loading="lazy"
+          >
+
+          <h3>Eva</h3>
+
+        </div>
+
+        <div class="family-card">
+
+          <img
+            src="arshi.png"
+            alt="Arshi"
+            class="family-image"
+            loading="lazy"
+          >
+
+          <h3>Arshi</h3>
+
+        </div>
+
+        <div class="family-card">
+
+          <img
+            src="sumaiya.jpg"
+            alt="Sumaiya"
+            class="family-image"
+            loading="lazy"
+          >
+
+          <h3>Sumaiya</h3>
+          <p>My Sister</p>
+
+        </div>
+
       </div>
+
     </section>
 
-    <!-- SERVICES -->
+    <!-- ================= YOUTUBE ================= -->
 
-    <section id="services" class="section scroll-reveal">
-      <div class="container">
+    <section id="youtube" class="section">
 
-        <div class="section-heading">
-          <span class="overline">WHAT I DO</span>
-          <h2>Services</h2>
-        </div>
+      <h2 class="section-title">
+        My YouTube Channel
+      </h2>
 
-        <div class="service-grid">
+      <div class="youtube-card">
 
-          <article class="service-card glass">
-            <span class="card-icon">⌘</span>
-            <h3>Web Development</h3>
-            <p>Modern, responsive and interactive websites.</p>
-          </article>
+        <h3>Emtiaz Official</h3>
 
-          <article class="service-card glass">
-            <span class="card-icon">✦</span>
-            <h3>Website Design</h3>
-            <p>Creative layouts with a polished visual identity.</p>
-          </article>
+        <p>
+          Subscribe to my YouTube channel
+          for new videos and creative content.
+        </p>
 
-          <article class="service-card glass">
-            <span class="card-icon">◈</span>
-            <h3>Digital Projects</h3>
-            <p>Personal software and creative technology projects.</p>
-          </article>
+        <a href="https://www.youtube.com/@emtiaz-official01"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="btn youtube-btn">
 
-        </div>
+          Subscribe on YouTube
+
+        </a>
+
       </div>
+
     </section>
 
-    <!-- PROJECTS -->
+    <!-- ================= CONTACT ================= -->
 
-    <section id="projects" class="section scroll-reveal">
-      <div class="container">
+    <section id="contact" class="section">
 
-        <div class="section-heading">
-          <span class="overline">MY WORK</span>
-          <h2>Featured Projects</h2>
-        </div>
+      <h2 class="section-title">
+        Contact Me
+      </h2>
 
-        <div class="project-grid">
+      <div class="contact-card">
 
-          <article class="project-card glass">
-            <div class="project-art art-one">&lt;/&gt;</div>
-            <div class="project-body">
-              <span class="tag">Portfolio</span>
-              <h3>Emtiaz Official</h3>
-              <p>My personal portfolio website.</p>
-
-              <button class="button secondary project-details"
-                      type="button"
-                      data-title="Emtiaz Official"
-                      data-description="A responsive personal portfolio with live time, birthday countdown, theme switching, voice greeting and project details.">
-                View Details
-              </button>
-            </div>
-          </article>
-
-          <article class="project-card glass">
-            <div class="project-art art-two">✉</div>
-            <div class="project-body">
-              <span class="tag">Chat Application</span>
-              <h3>Barta Bahok</h3>
-              <p>A real-time messaging project.</p>
-
-              <button class="button secondary project-details"
-                      type="button"
-                      data-title="Barta Bahok"
-                      data-description="A messaging application project built using Node.js, Express and Socket.IO.">
-                View Details
-              </button>
-            </div>
-          </article>
-
-          <article class="project-card glass">
-            <div class="project-art art-three">✧</div>
-            <div class="project-body">
-              <span class="tag">Animation</span>
-              <h3>Brother & Sister</h3>
-              <p>A creative family animation project.</p>
-
-              <button class="button secondary project-details"
-                      type="button"
-                      data-title="Brother & Sister"
-                      data-description="A 2D animation project featuring illustrated characters, backgrounds and sound.">
-                View Details
-              </button>
-            </div>
-          </article>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- YOUTUBE -->
-
-    <section class="section scroll-reveal">
-      <div class="container">
-
-        <div class="youtube-card glass">
-          <span class="overline">CONTENT CREATION</span>
-          <h2>My YouTube Channel</h2>
-          <p>Explore my digital content and creative journey.</p>
-
-          <a class="button primary"
-             href="https://www.youtube.com/@emtiaz-official01"
-             target="_blank"
-             rel="noopener noreferrer">
-            Visit YouTube
+        <p>
+          Email:
+          <a href="mailto:mdemtiaz36900@gmail.com">
+            mdemtiaz36900@gmail.com
           </a>
-        </div>
+        </p>
+
+        <p>
+          Phone:
+          <a href="tel:+8801798665955">
+            +8801798665955
+          </a>
+        </p>
+
+        <p>
+          Location: Bangladesh
+        </p>
+
+        <form id="contactForm">
+
+          <label for="contactName">
+            Your Name
+          </label>
+
+          <input
+            type="text"
+            id="contactName"
+            name="name"
+            placeholder="Enter your name"
+            required
+          >
+
+          <label for="contactEmail">
+            Your Email
+          </label>
+
+          <input
+            type="email"
+            id="contactEmail"
+            name="email"
+            placeholder="Enter your email"
+            required
+          >
+
+          <label for="contactMessage">
+            Your Message
+          </label>
+
+          <textarea
+            id="contactMessage"
+            name="message"
+            rows="5"
+            placeholder="Write your message"
+            required
+          ></textarea>
+
+          <button type="submit"
+                  class="btn primary-btn">
+            Send Message
+          </button>
+
+        </form>
 
       </div>
-    </section>
 
-    <!-- FAMILY -->
-
-    <section id="family" class="section scroll-reveal">
-      <div class="container">
-
-        <div class="section-heading">
-          <span class="overline">SPECIAL PEOPLE</span>
-          <h2>My Family</h2>
-        </div>
-
-        <div class="family-grid">
-
-          <article class="family-card glass">
-            <img src="assets/ammu.jpg" alt="Ammu" loading="lazy">
-            <h3>Ammu</h3>
-          </article>
-
-          <article class="family-card glass">
-            <img src="assets/abbu.jpg" alt="Abbu" loading="lazy">
-            <h3>Abbu</h3>
-          </article>
-
-          <article class="family-card glass">
-            <img src="assets/meghla.jpg" alt="Meghla" loading="lazy">
-            <h3>Meghla</h3>
-          </article>
-
-          <article class="family-card glass">
-            <img src="assets/eva.jpg" alt="Eva" loading="lazy">
-            <h3>Eva</h3>
-          </article>
-
-          <article class="family-card glass">
-            <img src="assets/arshi.jpg" alt="Arshi" loading="lazy">
-            <h3>Arshi</h3>
-          </article>
-
-          <article class="family-card glass">
-            <img src="assets/sumaiya.jpg" alt="Sumaiya" loading="lazy">
-            <h3>Sumaiya</h3>
-          </article>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- CONTACT -->
-
-    <section id="contact" class="section scroll-reveal">
-      <div class="container">
-
-        <div class="section-heading">
-          <span class="overline">GET IN TOUCH</span>
-          <h2>Contact Me</h2>
-        </div>
-
-        <div class="contact-grid">
-
-          <div class="contact-info glass">
-            <h3>Contact Information</h3>
-
-            <p>Email</p>
-            <a href="mailto:mdemtiaz36900@gmail.com">
-              mdemtiaz36900@gmail.com
-            </a>
-
-            <p>Phone</p>
-            <a href="tel:+8801798665955">
-              +8801798665955
-            </a>
-          </div>
-
-          <form id="contactForm" class="contact-form glass">
-
-            <label for="contactName">Your Name</label>
-            <input id="contactName"
-                   type="text"
-                   required
-                   maxlength="100"
-                   placeholder="Enter your name">
-
-            <label for="contactEmail">Your Email</label>
-            <input id="contactEmail"
-                   type="email"
-                   required
-                   placeholder="Enter your email">
-
-            <label for="contactMessage">Your Message</label>
-            <textarea id="contactMessage"
-                      rows="5"
-                      required
-                      maxlength="3000"
-                      placeholder="Write your message"></textarea>
-
-            <button class="button primary" type="submit">
-              Send Message
-            </button>
-
-            <p id="formMessage" class="muted" aria-live="polite"></p>
-
-          </form>
-
-        </div>
-      </div>
     </section>
 
   </main>
 
-  <!-- PROJECT MODAL -->
+  <!-- ================= PROJECT MODAL ================= -->
 
-  <div id="projectModal"
-       class="modal"
-       role="dialog"
-       aria-modal="true"
-       aria-labelledby="modalTitle"
-       hidden>
+  <div id="projectModal" class="modal">
 
-    <div class="modal-content glass">
-      <button id="modalClose"
-              class="icon-button modal-close"
-              type="button"
-              aria-label="Close project details">×</button>
+    <div class="modal-content">
 
-      <span class="overline">PROJECT DETAILS</span>
-      <h2 id="modalTitle"></h2>
+      <button class="close-modal"
+              id="closeModal"
+              aria-label="Close">
+        ×
+      </button>
+
+      <h2 id="modalTitle">
+        Project Details
+      </h2>
+
       <p id="modalDescription"></p>
+
     </div>
 
   </div>
 
-  <!-- FOOTER -->
+  <!-- ================= FOOTER ================= -->
 
-  <footer class="site-footer">
-    <div class="container">
-      <a class="brand footer-brand" href="#home">
-        <span class="brand-logo">E</span>
-        Emtiaz Official
-      </a>
+  <footer class="footer">
 
-      <p>© <span id="currentYear"></span> Emtiaz Official.</p>
+    <div class="footer-content">
+
+      <h3>Emtiaz Official</h3>
+
+      <p>
+        Programmer & Web Developer
+      </p>
 
       <div class="footer-links">
+
         <a href="#home">Home</a>
         <a href="#about">About</a>
+        <a href="#skills">Skills</a>
         <a href="#projects">Projects</a>
+        <a href="#family">Family</a>
         <a href="#contact">Contact</a>
+
       </div>
+
+      <p>
+        © <span id="year">2026</span>
+        Emtiaz Official.
+        All Rights Reserved.
+      </p>
+
     </div>
+
   </footer>
+
+  <!-- ================= BACK TO TOP ================= -->
 
   <button id="backToTop"
           class="back-to-top"
-          type="button"
-          aria-label="Back to top">↑</button>
+          aria-label="Back to top">
+    ↑
+  </button>
 
 </body>
 </html>
