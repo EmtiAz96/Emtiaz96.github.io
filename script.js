@@ -1,22 +1,16 @@
-/* =========================================================
+/* =========================================
    EMTIAZ OFFICIAL — PREMIUM JAVASCRIPT
-   STEP 3 / 3 — COMPLETE SCRIPT.JS
-========================================================= */
-
-/* =========================================================
-   1. SAFE ELEMENT SELECTOR
-========================================================= */
+========================================= */
 
 "use strict";
 
 const $ = (selector) => document.querySelector(selector);
 
 const elements = {
-  dhakaDay: $("#dhakaDay"),
-  dhakaDate: $("#dhakaDate"),
-  dhakaTime: $("#dhakaTime"),
-
-  jummaSection: $("#jummaSection"),
+  day: $("#dhakaDay"),
+  date: $("#dhakaDate"),
+  time: $("#dhakaTime"),
+  jumma: $("#jummaSection"),
 
   ageYears: $("#ageYears"),
   ageDays: $("#ageDays"),
@@ -57,15 +51,24 @@ const elements = {
   scrollProgress: $(".scroll-progress")
 };
 
+function setText(element, value) {
+  if (element) {
+    element.textContent = String(value);
+  }
+}
 
-/* =========================================================
-   2. BANGLADESH TIME
-========================================================= */
+const reducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)"
+).matches;
 
-const DHAKA_TIME_ZONE = "Asia/Dhaka";
+/* =========================================
+   1. BANGLADESH TIME
+========================================= */
 
-const dhakaDateFormatter = new Intl.DateTimeFormat("en-US", {
-  timeZone: DHAKA_TIME_ZONE,
+const DHAKA_ZONE = "Asia/Dhaka";
+
+const partsFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: DHAKA_ZONE,
   year: "numeric",
   month: "numeric",
   day: "numeric",
@@ -76,35 +79,25 @@ const dhakaDateFormatter = new Intl.DateTimeFormat("en-US", {
   hourCycle: "h23"
 });
 
-const dhakaDayFormatter = new Intl.DateTimeFormat("en-US", {
-  timeZone: DHAKA_TIME_ZONE,
-  weekday: "long"
-});
-
-const dhakaDateDisplayFormatter = new Intl.DateTimeFormat("en-GB", {
-  timeZone: DHAKA_TIME_ZONE,
+const dateFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: DHAKA_ZONE,
   day: "2-digit",
   month: "long",
   year: "numeric"
 });
 
-const dhakaTimeDisplayFormatter = new Intl.DateTimeFormat("en-US", {
-  timeZone: DHAKA_TIME_ZONE,
+const timeFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: DHAKA_ZONE,
   hour: "2-digit",
   minute: "2-digit",
   second: "2-digit",
   hour12: true
 });
 
-
-/* Get exact Bangladesh calendar information */
-
 function getDhakaParts(date = new Date()) {
-  const parts = dhakaDateFormatter.formatToParts(date);
-
   const result = {};
 
-  parts.forEach((part) => {
+  partsFormatter.formatToParts(date).forEach((part) => {
     if (part.type !== "literal") {
       result[part.type] = part.value;
     }
@@ -121,10 +114,19 @@ function getDhakaParts(date = new Date()) {
   };
 }
 
+/*
+  Bangladesh time is UTC+6.
+  Convert Bangladesh calendar time into a timestamp.
+*/
 
-/* Convert Bangladesh local time to UTC timestamp */
-
-function dhakaToUTC(year, month, day, hour = 0, minute = 0, second = 0) {
+function dhakaToUTC(
+  year,
+  month,
+  day,
+  hour = 0,
+  minute = 0,
+  second = 0
+) {
   return Date.UTC(
     year,
     month - 1,
@@ -135,162 +137,107 @@ function dhakaToUTC(year, month, day, hour = 0, minute = 0, second = 0) {
   );
 }
 
+function updateDhakaClock(now, parts) {
+  setText(elements.day, parts.weekday);
+  setText(elements.date, dateFormatter.format(now));
+  setText(elements.time, timeFormatter.format(now));
 
-/* Update clock and Friday greeting */
-
-function updateDhakaClock() {
-  const now = new Date();
-
-  const parts = getDhakaParts(now);
-
-  if (elements.dhakaDay) {
-    elements.dhakaDay.textContent = parts.weekday;
+  if (elements.jumma) {
+    elements.jumma.hidden = parts.weekday !== "Friday";
   }
 
-  if (elements.dhakaDate) {
-    elements.dhakaDate.textContent =
-      dhakaDateDisplayFormatter.format(now);
-  }
-
-  if (elements.dhakaTime) {
-    elements.dhakaTime.textContent =
-      dhakaTimeDisplayFormatter.format(now);
-  }
-
-  if (elements.jummaSection) {
-    const isFriday = parts.weekday === "Friday";
-
-    elements.jummaSection.hidden = !isFriday;
+  if (elements.currentYear) {
+    setText(elements.currentYear, parts.year);
   }
 }
 
+/* =========================================
+   2. LIVE AGE
+========================================= */
 
-/* Update immediately and every second */
-
-updateDhakaClock();
-
-setInterval(updateDhakaClock, 1000);
-
-
-/* =========================================================
-   3. AGE COUNTER
-========================================================= */
-
-/*
-  Date of Birth:
-  16 August 2006
-  12:00 AM
-  Bangladesh Time (UTC+6)
-*/
+const BIRTH_YEAR = 2006;
+const BIRTH_MONTH = 8;
+const BIRTH_DAY = 16;
 
 const birthTimestamp = dhakaToUTC(
-  2006,
-  8,
-  16,
-  0,
-  0,
-  0
+  BIRTH_YEAR,
+  BIRTH_MONTH,
+  BIRTH_DAY
 );
 
-
-function updateAgeCounter() {
-  const now = new Date();
-
-  const nowTimestamp = now.getTime();
-
-  const parts = getDhakaParts(now);
-
-  let age = parts.year - 2006;
+function updateAgeCounter(now, parts) {
+  let age = parts.year - BIRTH_YEAR;
 
   const birthdayPassed =
-    parts.month > 8 ||
-    (parts.month === 8 && parts.day >= 16);
+    parts.month > BIRTH_MONTH ||
+    (
+      parts.month === BIRTH_MONTH &&
+      parts.day >= BIRTH_DAY
+    );
 
   if (!birthdayPassed) {
     age--;
   }
 
-  if (elements.ageYears) {
-    elements.ageYears.textContent = Math.max(0, age);
-  }
-
-  const elapsedMilliseconds = Math.max(
+  const elapsed = Math.max(
     0,
-    nowTimestamp - birthTimestamp
+    now.getTime() - birthTimestamp
   );
 
-  const totalSeconds = Math.floor(
-    elapsedMilliseconds / 1000
-  );
+  const totalSeconds = Math.floor(elapsed / 1000);
+  const totalDays = Math.floor(totalSeconds / 86400);
 
-  const totalDays = Math.floor(
-    totalSeconds / 86400
-  );
-
-  const remainingHours = Math.floor(
+  const hours = Math.floor(
     (totalSeconds % 86400) / 3600
   );
 
-  const remainingMinutes = Math.floor(
+  const minutes = Math.floor(
     (totalSeconds % 3600) / 60
   );
 
-  const remainingSeconds = totalSeconds % 60;
+  const seconds = totalSeconds % 60;
 
-  if (elements.ageDays) {
-    elements.ageDays.textContent =
-      totalDays.toLocaleString("en-US");
-  }
+  setText(elements.ageYears, Math.max(0, age));
 
-  if (elements.ageHours) {
-    elements.ageHours.textContent = remainingHours;
-  }
+  setText(
+    elements.ageDays,
+    totalDays.toLocaleString("en-US")
+  );
 
-  if (elements.ageMinutes) {
-    elements.ageMinutes.textContent = remainingMinutes;
-  }
-
-  if (elements.ageSeconds) {
-    elements.ageSeconds.textContent = remainingSeconds;
-  }
+  setText(elements.ageHours, hours);
+  setText(elements.ageMinutes, minutes);
+  setText(elements.ageSeconds, seconds);
 }
 
+/* =========================================
+   3. BIRTHDAY COUNTDOWN
+========================================= */
 
-/* =========================================================
-   4. NEXT BIRTHDAY COUNTDOWN
-========================================================= */
+function updateBirthdayCountdown(now, parts) {
+  let birthdayYear = parts.year;
 
-function updateBirthdayCountdown() {
-  const now = new Date();
-
-  const parts = getDhakaParts(now);
-
-  let nextBirthdayYear = parts.year;
-
-  const birthdayThisYear = dhakaToUTC(
-    parts.year,
-    8,
-    16
+  let nextBirthday = dhakaToUTC(
+    birthdayYear,
+    BIRTH_MONTH,
+    BIRTH_DAY
   );
 
-  if (now.getTime() >= birthdayThisYear) {
-    nextBirthdayYear++;
+  if (now.getTime() >= nextBirthday) {
+    birthdayYear++;
+
+    nextBirthday = dhakaToUTC(
+      birthdayYear,
+      BIRTH_MONTH,
+      BIRTH_DAY
+    );
   }
-
-  const nextBirthday = dhakaToUTC(
-    nextBirthdayYear,
-    8,
-    16
-  );
 
   const difference = Math.max(
     0,
     nextBirthday - now.getTime()
   );
 
-  const totalSeconds = Math.floor(
-    difference / 1000
-  );
+  const totalSeconds = Math.floor(difference / 1000);
 
   const days = Math.floor(totalSeconds / 86400);
 
@@ -304,72 +251,46 @@ function updateBirthdayCountdown() {
 
   const seconds = totalSeconds % 60;
 
-  if (elements.countdownDays) {
-    elements.countdownDays.textContent = days;
-  }
-
-  if (elements.countdownHours) {
-    elements.countdownHours.textContent = hours;
-  }
-
-  if (elements.countdownMinutes) {
-    elements.countdownMinutes.textContent = minutes;
-  }
-
-  if (elements.countdownSeconds) {
-    elements.countdownSeconds.textContent = seconds;
-  }
+  setText(elements.countdownDays, days);
+  setText(elements.countdownHours, hours);
+  setText(elements.countdownMinutes, minutes);
+  setText(elements.countdownSeconds, seconds);
 }
 
-
-/* =========================================================
-   5. UPDATE AGE AND BIRTHDAY
-========================================================= */
-
 function updatePersonalTime() {
-  updateAgeCounter();
-  updateBirthdayCountdown();
+  const now = new Date();
+  const parts = getDhakaParts(now);
+
+  updateDhakaClock(now, parts);
+  updateAgeCounter(now, parts);
+  updateBirthdayCountdown(now, parts);
 }
 
 updatePersonalTime();
 
 setInterval(updatePersonalTime, 1000);
 
+/* =========================================
+   4. DARK / LIGHT THEME
+========================================= */
 
-/* =========================================================
-   6. CURRENT YEAR
-========================================================= */
-
-if (elements.currentYear) {
-  elements.currentYear.textContent =
-    getDhakaParts().year;
-}
-
-
-/* =========================================================
-   7. DARK / LIGHT THEME
-========================================================= */
-
-const THEME_STORAGE_KEY = "emtiaz-theme";
-
+const THEME_KEY = "emtiaz-theme";
 
 function getSavedTheme() {
   try {
-    return localStorage.getItem(THEME_STORAGE_KEY);
-  } catch (error) {
+    return localStorage.getItem(THEME_KEY);
+  } catch {
     return null;
   }
 }
 
-
 function saveTheme(theme) {
   try {
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
-  } catch (error) {
-    // Theme will still work without storage.
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Theme still works without storage.
   }
 }
-
 
 function applyTheme(theme) {
   const isLight = theme === "light";
@@ -381,39 +302,41 @@ function applyTheme(theme) {
 
   if (elements.themeToggle) {
     elements.themeToggle.textContent =
-      isLight ? "☀️" : "🌙";
+      isLight ? "☀" : "☾";
 
     elements.themeToggle.setAttribute(
       "aria-label",
       isLight ? "Switch to dark theme" : "Switch to light theme"
     );
   }
+
+  const themeColor = document.querySelector(
+    'meta[name="theme-color"]'
+  );
+
+  if (themeColor) {
+    themeColor.content = isLight ? "#f2f5ff" : "#080b16";
+  }
 }
 
-
-const savedTheme = getSavedTheme();
-
-applyTheme(
-  savedTheme === "light" ? "light" : "dark"
-);
-
+applyTheme(getSavedTheme() === "light" ? "light" : "dark");
 
 if (elements.themeToggle) {
   elements.themeToggle.addEventListener("click", () => {
-    const isCurrentlyLight =
-      document.body.classList.contains("light-theme");
+    const isLight = document.body.classList.contains(
+      "light-theme"
+    );
 
-    const newTheme = isCurrentlyLight ? "dark" : "light";
+    const nextTheme = isLight ? "dark" : "light";
 
-    applyTheme(newTheme);
-    saveTheme(newTheme);
+    applyTheme(nextTheme);
+    saveTheme(nextTheme);
   });
 }
 
-
-/* =========================================================
-   8. MOBILE NAVIGATION
-========================================================= */
+/* =========================================
+   5. MOBILE NAVIGATION
+========================================= */
 
 function closeMobileMenu() {
   if (!elements.navMenu || !elements.menuToggle) {
@@ -427,22 +350,31 @@ function closeMobileMenu() {
     "false"
   );
 
+  elements.menuToggle.setAttribute(
+    "aria-label",
+    "Open navigation"
+  );
+
   elements.menuToggle.textContent = "☰";
 }
 
-
 if (elements.menuToggle && elements.navMenu) {
   elements.menuToggle.addEventListener("click", () => {
-    const isOpen =
-      elements.navMenu.classList.toggle("active");
+    const isOpen = elements.navMenu.classList.toggle(
+      "active"
+    );
 
     elements.menuToggle.setAttribute(
       "aria-expanded",
       String(isOpen)
     );
 
-    elements.menuToggle.textContent =
-      isOpen ? "✕" : "☰";
+    elements.menuToggle.setAttribute(
+      "aria-label",
+      isOpen ? "Close navigation" : "Open navigation"
+    );
+
+    elements.menuToggle.textContent = isOpen ? "✕" : "☰";
   });
 
   elements.navMenu.querySelectorAll("a").forEach((link) => {
@@ -450,169 +382,85 @@ if (elements.menuToggle && elements.navMenu) {
   });
 
   document.addEventListener("click", (event) => {
-    const clickedInsideMenu =
-      elements.navMenu.contains(event.target);
-
-    const clickedToggle =
-      elements.menuToggle.contains(event.target);
-
-    if (!clickedInsideMenu && !clickedToggle) {
+    if (
+      !elements.navMenu.contains(event.target) &&
+      !elements.menuToggle.contains(event.target)
+    ) {
       closeMobileMenu();
     }
   });
 
   window.addEventListener("resize", () => {
-    if (window.innerWidth > 780) {
+    if (window.innerWidth > 1050) {
       closeMobileMenu();
     }
   });
 }
 
-
-/* =========================================================
-   9. TYPING ANIMATION
-========================================================= */
+/* =========================================
+   6. TYPING ANIMATION
+========================================= */
 
 const typingWords = [
   "Programmer",
   "Web Developer",
   "Digital Creator",
   "Technology Enthusiast",
-  "Future Software Developer",
-  "Cyber Expert"
+  "Future Software Developer"
 ];
 
-let typingWordIndex = 0;
-let typingCharacterIndex = 0;
-let isDeleting = false;
-
+let wordIndex = 0;
+let characterIndex = 0;
+let deleting = false;
 
 function runTypingAnimation() {
-  const target = elements.typingText;
-
-  if (!target) {
+  if (!elements.typingText || reducedMotion) {
     return;
   }
 
-  const currentWord = typingWords[typingWordIndex];
+  const word = typingWords[wordIndex];
 
-  if (isDeleting) {
-    typingCharacterIndex--;
-  } else {
-    typingCharacterIndex++;
-  }
+  characterIndex += deleting ? -1 : 1;
 
-  target.textContent = currentWord.substring(
+  elements.typingText.textContent = word.substring(
     0,
-    typingCharacterIndex
+    characterIndex
   );
 
-  let delay = isDeleting ? 45 : 95;
+  let delay = deleting ? 45 : 95;
 
-  if (!isDeleting &&
-      typingCharacterIndex === currentWord.length) {
-
-    isDeleting = true;
+  if (!deleting && characterIndex === word.length) {
+    deleting = true;
     delay = 1500;
-
-  } else if (isDeleting && typingCharacterIndex === 0) {
-
-    isDeleting = false;
-
-    typingWordIndex =
-      (typingWordIndex + 1) % typingWords.length;
-
+  } else if (deleting && characterIndex === 0) {
+    deleting = false;
+    wordIndex = (wordIndex + 1) % typingWords.length;
     delay = 350;
   }
 
   setTimeout(runTypingAnimation, delay);
 }
 
+runTypingAnimation();
 
-if (elements.typingText) {
-  runTypingAnimation();
-}
-
-
-/* =========================================================
-   10. VOICE GREETING
-========================================================= */
-
-/*
-  Voice selection uses voices available in the visitor's
-  browser/device.
-
-  Gender identification is not guaranteed by browsers.
-  The code uses voice-name hints when available.
-*/
+/* =========================================
+   7. VOICE GREETING
+========================================= */
 
 let selectedVoiceType = "male";
-
 let availableVoices = [];
+let currentUtterance = null;
+let greetingPlaying = false;
 
 const speechSupported =
   "speechSynthesis" in window &&
   "SpeechSynthesisUtterance" in window;
 
-
 function loadAvailableVoices() {
-  if (!speechSupported) {
-    return;
+  if (speechSupported) {
+    availableVoices = window.speechSynthesis.getVoices();
   }
-
-  availableVoices =
-    window.speechSynthesis.getVoices() || [];
 }
-
-
-function findGreetingVoice(type) {
-  if (!availableVoices.length) {
-    return null;
-  }
-
-  const englishVoices = availableVoices.filter((voice) => {
-    return voice.lang &&
-      voice.lang.toLowerCase().startsWith("en");
-  });
-
-  const pool = englishVoices.length
-    ? englishVoices
-    : availableVoices;
-
-  const maleHints = [
-    "male",
-    "david",
-    "mark",
-    "guy",
-    "daniel",
-    "james",
-    "alex",
-    "tom"
-  ];
-
-  const femaleHints = [
-    "female",
-    "zira",
-    "samantha",
-    "victoria",
-    "karen",
-    "aria",
-    "jenny",
-    "susan"
-  ];
-
-  const hints =
-    type === "male" ? maleHints : femaleHints;
-
-  const matchedVoice = pool.find((voice) => {
-    const name = voice.name.toLowerCase();
-
-    return hints.some((hint) => name.includes(hint));
-  });
-
-  return matchedVoice || pool[0] || null;
-}
-
 
 if (speechSupported) {
   loadAvailableVoices();
@@ -623,8 +471,51 @@ if (speechSupported) {
   );
 }
 
+function findGreetingVoice(type) {
+  const englishVoices = availableVoices.filter((voice) =>
+    voice.lang.toLowerCase().startsWith("en")
+  );
+
+  const pool = englishVoices.length
+    ? englishVoices
+    : availableVoices;
+
+  const maleHints = [
+    "david", "daniel", "james", "alex", "mark", "guy"
+  ];
+
+  const femaleHints = [
+    "zira", "samantha", "victoria", "karen", "jenny", "susan"
+  ];
+
+  const hints = type === "male" ? maleHints : femaleHints;
+
+  return pool.find((voice) =>
+    hints.some((hint) =>
+      voice.name.toLowerCase().includes(hint)
+    )
+  ) || pool[0] || null;
+}
+
+function stopGreeting() {
+  if (!speechSupported) {
+    return;
+  }
+
+  currentUtterance = null;
+  greetingPlaying = false;
+
+  window.speechSynthesis.cancel();
+
+  setText(elements.voiceButton, "▶ Play Welcome Greeting");
+  setText(elements.voiceStatus, "Greeting stopped.");
+}
 
 function selectVoice(type) {
+  if (greetingPlaying) {
+    stopGreeting();
+  }
+
   selectedVoiceType = type;
 
   const isMale = type === "male";
@@ -653,168 +544,126 @@ function selectVoice(type) {
     );
   }
 
-  if (elements.voiceStatus) {
-    elements.voiceStatus.textContent =
-      isMale
-        ? "Male voice selected. Press play to listen."
-        : "Female voice selected. Press play to listen.";
-  }
+  setText(
+    elements.voiceStatus,
+    isMale
+      ? "Male voice selected. Press play to listen."
+      : "Female voice selected. Press play to listen."
+  );
 }
-
-
-if (elements.maleVoiceButton) {
-  elements.maleVoiceButton.addEventListener("click", () => {
-    selectVoice("male");
-  });
-}
-
-
-if (elements.femaleVoiceButton) {
-  elements.femaleVoiceButton.addEventListener("click", () => {
-    selectVoice("female");
-  });
-}
-
-
-/* Speak greeting after visitor presses the button */
 
 function playWelcomeGreeting() {
   if (!speechSupported) {
-    if (elements.voiceStatus) {
-      elements.voiceStatus.textContent =
-        "Sorry, your browser does not support voice greeting.";
-    }
+    setText(
+      elements.voiceStatus,
+      "Voice greeting is not supported on this browser."
+    );
 
     return;
   }
 
   loadAvailableVoices();
 
-  window.speechSynthesis.cancel();
-
   const voice = findGreetingVoice(selectedVoiceType);
-
   const parts = getDhakaParts();
 
-  let greetingText = "Welcome to Emtiaz website.";
+  let greeting = "Welcome to Emtiaz Official website.";
 
   if (parts.weekday === "Friday") {
-    greetingText += " Jummah Mubarak.";
+    greeting += " Jummah Mubarak.";
   }
 
-  const utterance = new SpeechSynthesisUtterance(
-    greetingText
-  );
+  const utterance = new SpeechSynthesisUtterance(greeting);
 
   utterance.lang = voice ? voice.lang : "en-US";
-
-  utterance.rate =
-    selectedVoiceType === "male" ? 1.18 : 1.0;
-
-  utterance.pitch =
-    selectedVoiceType === "male" ? 0.92 : 1.08;
-
+  utterance.rate = 1;
+  utterance.pitch = selectedVoiceType === "male" ? 0.9 : 1.1;
   utterance.volume = 1;
 
   if (voice) {
     utterance.voice = voice;
   }
 
-  utterance.onstart = () => {
-    if (elements.voiceStatus) {
-      elements.voiceStatus.textContent =
-        "Playing welcome greeting...";
-    }
+  currentUtterance = utterance;
+  greetingPlaying = true;
 
-    if (elements.voiceButton) {
-      elements.voiceButton.textContent =
-        "■ Stop Greeting";
-    }
-  };
+  setText(elements.voiceButton, "■ Stop Greeting");
+  setText(elements.voiceStatus, "Playing welcome greeting...");
 
   utterance.onend = () => {
-    if (elements.voiceStatus) {
-      elements.voiceStatus.textContent =
-        "Greeting finished. Welcome to Emtiaz Official!";
+    if (currentUtterance !== utterance) {
+      return;
     }
 
-    if (elements.voiceButton) {
-      elements.voiceButton.textContent =
-        "▶ Play Welcome Greeting";
-    }
+    currentUtterance = null;
+    greetingPlaying = false;
+
+    setText(elements.voiceButton, "▶ Play Welcome Greeting");
+    setText(elements.voiceStatus, "Greeting finished.");
   };
 
   utterance.onerror = () => {
-    if (elements.voiceStatus) {
-      elements.voiceStatus.textContent =
-        "Voice could not be played. Please try again.";
+    if (currentUtterance !== utterance) {
+      return;
     }
 
-    if (elements.voiceButton) {
-      elements.voiceButton.textContent =
-        "▶ Play Welcome Greeting";
-    }
+    currentUtterance = null;
+    greetingPlaying = false;
+
+    setText(elements.voiceButton, "▶ Play Welcome Greeting");
+
+    setText(
+      elements.voiceStatus,
+      "Voice could not be played. Please try again."
+    );
   };
 
   window.speechSynthesis.speak(utterance);
 }
 
+if (elements.maleVoiceButton) {
+  elements.maleVoiceButton.addEventListener(
+    "click",
+    () => selectVoice("male")
+  );
+}
+
+if (elements.femaleVoiceButton) {
+  elements.femaleVoiceButton.addEventListener(
+    "click",
+    () => selectVoice("female")
+  );
+}
 
 if (elements.voiceButton) {
   elements.voiceButton.addEventListener("click", () => {
-    if (!speechSupported) {
+    if (greetingPlaying) {
+      stopGreeting();
+    } else {
       playWelcomeGreeting();
-      return;
     }
-
-    if (window.speechSynthesis.speaking) {
-      window.speechSynthesis.cancel();
-
-      elements.voiceButton.textContent =
-        "▶ Play Welcome Greeting";
-
-      if (elements.voiceStatus) {
-        elements.voiceStatus.textContent =
-          "Greeting stopped.";
-      }
-
-      return;
-    }
-
-    playWelcomeGreeting();
   });
 }
 
-
-/* Default selection */
-
 selectVoice("male");
 
+/* =========================================
+   8. PROJECT DETAILS MODAL
+========================================= */
 
-/* =========================================================
-   11. PROJECT DETAILS MODAL
-========================================================= */
-
-const projectButtons = document.querySelectorAll(
-  ".project-details"
-);
-
+let lastFocusedElement = null;
 
 function openProjectModal(title, description) {
   if (!elements.projectModal) {
     return;
   }
 
-  if (elements.modalTitle) {
-    elements.modalTitle.textContent = title;
-  }
+  lastFocusedElement = document.activeElement;
 
-  if (elements.modalDescription) {
-    elements.modalDescription.textContent = description;
-  }
+  setText(elements.modalTitle, title);
+  setText(elements.modalDescription, description);
 
-  elements.projectModal.classList.add("active");
-
+  elements.projectModal.hidden = false;
   document.body.style.overflow = "hidden";
 
   if (elements.modalClose) {
@@ -822,29 +671,27 @@ function openProjectModal(title, description) {
   }
 }
 
-
 function closeProjectModal() {
-  if (!elements.projectModal) {
+  if (!elements.projectModal || elements.projectModal.hidden) {
     return;
   }
 
-  elements.projectModal.classList.remove("active");
-
+  elements.projectModal.hidden = true;
   document.body.style.overflow = "";
+
+  if (lastFocusedElement instanceof HTMLElement) {
+    lastFocusedElement.focus();
+  }
 }
 
-
-projectButtons.forEach((button) => {
+document.querySelectorAll(".project-details").forEach((button) => {
   button.addEventListener("click", () => {
-    const title = button.dataset.title || "Project Details";
-
-    const description =
-      button.dataset.description || "No details available.";
-
-    openProjectModal(title, description);
+    openProjectModal(
+      button.dataset.title || "Project Details",
+      button.dataset.description || "No details available."
+    );
   });
 });
-
 
 if (elements.modalClose) {
   elements.modalClose.addEventListener(
@@ -852,7 +699,6 @@ if (elements.modalClose) {
     closeProjectModal
   );
 }
-
 
 if (elements.projectModal) {
   elements.projectModal.addEventListener("click", (event) => {
@@ -862,23 +708,34 @@ if (elements.projectModal) {
   });
 }
 
-
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     closeProjectModal();
     closeMobileMenu();
   }
+
+  if (
+    event.key === "Tab" &&
+    elements.projectModal &&
+    !elements.projectModal.hidden
+  ) {
+    event.preventDefault();
+
+    if (elements.modalClose) {
+      elements.modalClose.focus();
+    }
+  }
 });
 
-
-/* =========================================================
-   12. CONTACT FORM
-========================================================= */
+/* =========================================
+   9. CONTACT FORM
+========================================= */
 
 /*
-  This is a mailto-based form.
-  It opens the visitor's email application.
-  It does not store messages on the website.
+  GitHub Pages is a static hosting service.
+
+  This form opens the visitor's email application.
+  It does not directly send or store messages.
 */
 
 if (elements.contactForm) {
@@ -887,24 +744,15 @@ if (elements.contactForm) {
 
     const name = elements.contactName?.value.trim() || "";
     const email = elements.contactEmail?.value.trim() || "";
-    const message =
-      elements.contactMessage?.value.trim() || "";
+    const message = elements.contactMessage?.value.trim() || "";
 
     if (!name || !email || !message) {
-      if (elements.formMessage) {
-        elements.formMessage.textContent =
-          "Please complete all fields.";
-      }
-
+      setText(elements.formMessage, "Please complete all fields.");
       return;
     }
 
-    if (!elements.contactEmail.checkValidity()) {
-      if (elements.formMessage) {
-        elements.formMessage.textContent =
-          "Please enter a valid email address.";
-      }
-
+    if (!elements.contactForm.checkValidity()) {
+      elements.contactForm.reportValidity();
       return;
     }
 
@@ -923,56 +771,53 @@ if (elements.contactForm) {
       "?subject=" + subject +
       "&body=" + body;
 
-    if (elements.formMessage) {
-      elements.formMessage.textContent =
-        "Opening your email application...";
-    }
+    setText(
+      elements.formMessage,
+      "Opening your email application..."
+    );
 
     window.location.href = mailtoLink;
   });
 }
 
-
-/* =========================================================
-   13. SCROLL REVEAL ANIMATION
-========================================================= */
+/* =========================================
+   10. SCROLL REVEAL
+========================================= */
 
 const revealElements = document.querySelectorAll(
   ".scroll-reveal"
 );
 
-
-if ("IntersectionObserver" in window) {
+if ("IntersectionObserver" in window && !reducedMotion) {
   const revealObserver = new IntersectionObserver(
     (entries, observer) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add("visible");
-
+          entry.target.classList.remove("reveal-ready");
           observer.unobserve(entry.target);
         }
       });
     },
     {
-      threshold: 0.12,
-      rootMargin: "0px 0px -35px 0px"
+      threshold: 0.08,
+      rootMargin: "0px 0px -20px 0px"
     }
   );
 
   revealElements.forEach((element) => {
+    element.classList.add("reveal-ready");
     revealObserver.observe(element);
   });
-
 } else {
   revealElements.forEach((element) => {
     element.classList.add("visible");
   });
 }
 
-
-/* =========================================================
-   14. SCROLL PROGRESS & BACK TO TOP
-========================================================= */
+/* =========================================
+   11. SCROLL PROGRESS & BACK TO TOP
+========================================= */
 
 function handleScroll() {
   const scrollTop =
@@ -983,14 +828,12 @@ function handleScroll() {
     document.documentElement.scrollHeight -
     document.documentElement.clientHeight;
 
-  const progress =
-    scrollHeight > 0
-      ? (scrollTop / scrollHeight) * 100
-      : 0;
+  const progress = scrollHeight > 0
+    ? Math.min(100, (scrollTop / scrollHeight) * 100)
+    : 0;
 
   if (elements.scrollProgress) {
-    elements.scrollProgress.style.width =
-      progress + "%";
+    elements.scrollProgress.style.width = progress + "%";
   }
 
   if (elements.backToTop) {
@@ -1001,58 +844,44 @@ function handleScroll() {
   }
 }
 
+window.addEventListener("scroll", handleScroll, {
+  passive: true
+});
 
-window.addEventListener(
-  "scroll",
-  handleScroll,
-  { passive: true }
-);
+window.addEventListener("resize", handleScroll);
 
 handleScroll();
-
 
 if (elements.backToTop) {
   elements.backToTop.addEventListener("click", () => {
     window.scrollTo({
       top: 0,
-      behavior: "smooth"
+      behavior: reducedMotion ? "auto" : "smooth"
     });
   });
 }
 
+/* =========================================
+   12. IMAGE FALLBACK
+========================================= */
 
-/* =========================================================
-   15. IMAGE FALLBACK
-========================================================= */
+document.querySelectorAll("img").forEach((image) => {
+  function handleImageError() {
+    image.classList.add("image-unavailable");
 
-/*
-  Keep the layout stable if an image is missing.
-  The original image path is not changed.
-*/
+    image.style.backgroundColor = "var(--surface-solid)";
+    image.style.borderColor = "var(--border)";
 
-document.querySelectorAll("img").forEach((img) => {
-  img.addEventListener("error", () => {
-    img.classList.add("image-unavailable");
+    image.alt = image.alt || "Image unavailable";
+  }
 
-    img.setAttribute(
-      "alt",
-      img.getAttribute("alt") + " (image unavailable)"
-    );
-  });
+  image.addEventListener("error", handleImageError);
+
+  if (image.complete && image.naturalWidth === 0) {
+    handleImageError();
+  }
 });
 
-
-/* =========================================================
-   16. INITIAL PAGE SETUP
-========================================================= */
-
-document.addEventListener("DOMContentLoaded", () => {
-  updateDhakaClock();
-  updatePersonalTime();
-  handleScroll();
-});
-
-
-/* =========================================================
+/* =========================================
    EMTIAZ OFFICIAL — SCRIPT COMPLETE
-========================================================= */
+========================================= */
