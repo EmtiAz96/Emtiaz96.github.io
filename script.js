@@ -404,6 +404,7 @@ if (elements.menuToggle && elements.navMenu) {
 const typingWords = [
   "Programmer",
   "Web Developer",
+  "Cyber Expert",
   "Digital Creator",
   "Technology Enthusiast",
   "Future Software Developer"
