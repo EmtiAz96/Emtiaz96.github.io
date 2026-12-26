@@ -1,888 +1,217 @@
-/* =========================================
-   EMTIAZ OFFICIAL — PREMIUM JAVASCRIPT
-========================================= */
-
 "use strict";
 
-const $ = (selector) => document.querySelector(selector);
+// Mobile navigation
+const menuToggle = document.getElementById("menuToggle");
+const navMenu = document.getElementById("navMenu");
 
-const elements = {
-  day: $("#dhakaDay"),
-  date: $("#dhakaDate"),
-  time: $("#dhakaTime"),
-  jumma: $("#jummaSection"),
+menuToggle.addEventListener("click", () => {
+  const isOpen = navMenu.classList.toggle("open");
 
-  ageYears: $("#ageYears"),
-  ageDays: $("#ageDays"),
-  ageHours: $("#ageHours"),
-  ageMinutes: $("#ageMinutes"),
-  ageSeconds: $("#ageSeconds"),
-
-  countdownDays: $("#countdownDays"),
-  countdownHours: $("#countdownHours"),
-  countdownMinutes: $("#countdownMinutes"),
-  countdownSeconds: $("#countdownSeconds"),
-
-  currentYear: $("#currentYear"),
-
-  themeToggle: $("#themeToggle"),
-  menuToggle: $("#menuToggle"),
-  navMenu: $("#navMenu"),
-
-  typingText: $("#typingText"),
-
-  maleVoiceButton: $("#maleVoiceButton"),
-  femaleVoiceButton: $("#femaleVoiceButton"),
-  voiceButton: $("#voiceButton"),
-  voiceStatus: $("#voiceStatus"),
-
-  projectModal: $("#projectModal"),
-  modalTitle: $("#modalTitle"),
-  modalDescription: $("#modalDescription"),
-  modalClose: $("#modalClose"),
-
-  contactForm: $("#contactForm"),
-  contactName: $("#contactName"),
-  contactEmail: $("#contactEmail"),
-  contactMessage: $("#contactMessage"),
-  formMessage: $("#formMessage"),
-
-  backToTop: $("#backToTop"),
-  scrollProgress: $(".scroll-progress")
-};
-
-function setText(element, value) {
-  if (element) {
-    element.textContent = String(value);
-  }
-}
-
-const reducedMotion = window.matchMedia(
-  "(prefers-reduced-motion: reduce)"
-).matches;
-
-/* =========================================
-   1. BANGLADESH TIME
-========================================= */
-
-const DHAKA_ZONE = "Asia/Dhaka";
-
-const partsFormatter = new Intl.DateTimeFormat("en-US", {
-  timeZone: DHAKA_ZONE,
-  year: "numeric",
-  month: "numeric",
-  day: "numeric",
-  weekday: "long",
-  hour: "numeric",
-  minute: "numeric",
-  second: "numeric",
-  hourCycle: "h23"
+  menuToggle.setAttribute("aria-expanded", String(isOpen));
+  menuToggle.textContent = isOpen ? "✕" : "☰";
 });
 
-const dateFormatter = new Intl.DateTimeFormat("en-GB", {
-  timeZone: DHAKA_ZONE,
-  day: "2-digit",
-  month: "long",
-  year: "numeric"
-});
-
-const timeFormatter = new Intl.DateTimeFormat("en-US", {
-  timeZone: DHAKA_ZONE,
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-  hour12: true
-});
-
-function getDhakaParts(date = new Date()) {
-  const result = {};
-
-  partsFormatter.formatToParts(date).forEach((part) => {
-    if (part.type !== "literal") {
-      result[part.type] = part.value;
-    }
+navMenu.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => {
+    navMenu.classList.remove("open");
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.textContent = "☰";
   });
+});
 
-  return {
-    year: Number(result.year),
-    month: Number(result.month),
-    day: Number(result.day),
-    weekday: result.weekday,
-    hour: Number(result.hour),
-    minute: Number(result.minute),
-    second: Number(result.second)
-  };
-}
+// Dark and light theme
+const themeToggle = document.getElementById("themeToggle");
 
-/*
-  Bangladesh time is UTC+6.
-  Convert Bangladesh calendar time into a timestamp.
-*/
+function setTheme(light) {
+  document.body.classList.toggle("light", light);
+  themeToggle.textContent = light ? "🌙" : "☀️";
 
-function dhakaToUTC(
-  year,
-  month,
-  day,
-  hour = 0,
-  minute = 0,
-  second = 0
-) {
-  return Date.UTC(
-    year,
-    month - 1,
-    day,
-    hour - 6,
-    minute,
-    second
-  );
-}
-
-function updateDhakaClock(now, parts) {
-  setText(elements.day, parts.weekday);
-  setText(elements.date, dateFormatter.format(now));
-  setText(elements.time, timeFormatter.format(now));
-
-  if (elements.jumma) {
-    elements.jumma.hidden = parts.weekday !== "Friday";
-  }
-
-  if (elements.currentYear) {
-    setText(elements.currentYear, parts.year);
-  }
-}
-
-/* =========================================
-   2. LIVE AGE
-========================================= */
-
-const BIRTH_YEAR = 2006;
-const BIRTH_MONTH = 8;
-const BIRTH_DAY = 16;
-
-const birthTimestamp = dhakaToUTC(
-  BIRTH_YEAR,
-  BIRTH_MONTH,
-  BIRTH_DAY
-);
-
-function updateAgeCounter(now, parts) {
-  let age = parts.year - BIRTH_YEAR;
-
-  const birthdayPassed =
-    parts.month > BIRTH_MONTH ||
-    (
-      parts.month === BIRTH_MONTH &&
-      parts.day >= BIRTH_DAY
-    );
-
-  if (!birthdayPassed) {
-    age--;
-  }
-
-  const elapsed = Math.max(
-    0,
-    now.getTime() - birthTimestamp
-  );
-
-  const totalSeconds = Math.floor(elapsed / 1000);
-  const totalDays = Math.floor(totalSeconds / 86400);
-
-  const hours = Math.floor(
-    (totalSeconds % 86400) / 3600
-  );
-
-  const minutes = Math.floor(
-    (totalSeconds % 3600) / 60
-  );
-
-  const seconds = totalSeconds % 60;
-
-  setText(elements.ageYears, Math.max(0, age));
-
-  setText(
-    elements.ageDays,
-    totalDays.toLocaleString("en-US")
-  );
-
-  setText(elements.ageHours, hours);
-  setText(elements.ageMinutes, minutes);
-  setText(elements.ageSeconds, seconds);
-}
-
-/* =========================================
-   3. BIRTHDAY COUNTDOWN
-========================================= */
-
-function updateBirthdayCountdown(now, parts) {
-  let birthdayYear = parts.year;
-
-  let nextBirthday = dhakaToUTC(
-    birthdayYear,
-    BIRTH_MONTH,
-    BIRTH_DAY
-  );
-
-  if (now.getTime() >= nextBirthday) {
-    birthdayYear++;
-
-    nextBirthday = dhakaToUTC(
-      birthdayYear,
-      BIRTH_MONTH,
-      BIRTH_DAY
-    );
-  }
-
-  const difference = Math.max(
-    0,
-    nextBirthday - now.getTime()
-  );
-
-  const totalSeconds = Math.floor(difference / 1000);
-
-  const days = Math.floor(totalSeconds / 86400);
-
-  const hours = Math.floor(
-    (totalSeconds % 86400) / 3600
-  );
-
-  const minutes = Math.floor(
-    (totalSeconds % 3600) / 60
-  );
-
-  const seconds = totalSeconds % 60;
-
-  setText(elements.countdownDays, days);
-  setText(elements.countdownHours, hours);
-  setText(elements.countdownMinutes, minutes);
-  setText(elements.countdownSeconds, seconds);
-}
-
-function updatePersonalTime() {
-  const now = new Date();
-  const parts = getDhakaParts(now);
-
-  updateDhakaClock(now, parts);
-  updateAgeCounter(now, parts);
-  updateBirthdayCountdown(now, parts);
-}
-
-updatePersonalTime();
-
-setInterval(updatePersonalTime, 1000);
-
-/* =========================================
-   4. DARK / LIGHT THEME
-========================================= */
-
-const THEME_KEY = "emtiaz-theme";
-
-function getSavedTheme() {
   try {
-    return localStorage.getItem(THEME_KEY);
-  } catch {
-    return null;
+    localStorage.setItem("emtiaz-theme", light ? "light" : "dark");
+  } catch (error) {
+    console.log("Theme storage unavailable.");
   }
 }
 
-function saveTheme(theme) {
-  try {
-    localStorage.setItem(THEME_KEY, theme);
-  } catch {
-    // Theme still works without storage.
-  }
+try {
+  setTheme(localStorage.getItem("emtiaz-theme") === "light");
+} catch (error) {
+  setTheme(false);
 }
 
-function applyTheme(theme) {
-  const isLight = theme === "light";
+themeToggle.addEventListener("click", () => {
+  setTheme(!document.body.classList.contains("light"));
+});
 
-  document.body.classList.toggle(
-    "light-theme",
-    isLight
-  );
+// Typing animation
+const typingText = document.getElementById("typingText");
 
-  if (elements.themeToggle) {
-    elements.themeToggle.textContent =
-      isLight ? "☀" : "☾";
-
-    elements.themeToggle.setAttribute(
-      "aria-label",
-      isLight ? "Switch to dark theme" : "Switch to light theme"
-    );
-  }
-
-  const themeColor = document.querySelector(
-    'meta[name="theme-color"]'
-  );
-
-  if (themeColor) {
-    themeColor.content = isLight ? "#f2f5ff" : "#080b16";
-  }
-}
-
-applyTheme(getSavedTheme() === "light" ? "light" : "dark");
-
-if (elements.themeToggle) {
-  elements.themeToggle.addEventListener("click", () => {
-    const isLight = document.body.classList.contains(
-      "light-theme"
-    );
-
-    const nextTheme = isLight ? "dark" : "light";
-
-    applyTheme(nextTheme);
-    saveTheme(nextTheme);
-  });
-}
-
-/* =========================================
-   5. MOBILE NAVIGATION
-========================================= */
-
-function closeMobileMenu() {
-  if (!elements.navMenu || !elements.menuToggle) {
-    return;
-  }
-
-  elements.navMenu.classList.remove("active");
-
-  elements.menuToggle.setAttribute(
-    "aria-expanded",
-    "false"
-  );
-
-  elements.menuToggle.setAttribute(
-    "aria-label",
-    "Open navigation"
-  );
-
-  elements.menuToggle.textContent = "☰";
-}
-
-if (elements.menuToggle && elements.navMenu) {
-  elements.menuToggle.addEventListener("click", () => {
-    const isOpen = elements.navMenu.classList.toggle(
-      "active"
-    );
-
-    elements.menuToggle.setAttribute(
-      "aria-expanded",
-      String(isOpen)
-    );
-
-    elements.menuToggle.setAttribute(
-      "aria-label",
-      isOpen ? "Close navigation" : "Open navigation"
-    );
-
-    elements.menuToggle.textContent = isOpen ? "✕" : "☰";
-  });
-
-  elements.navMenu.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", closeMobileMenu);
-  });
-
-  document.addEventListener("click", (event) => {
-    if (
-      !elements.navMenu.contains(event.target) &&
-      !elements.menuToggle.contains(event.target)
-    ) {
-      closeMobileMenu();
-    }
-  });
-
-  window.addEventListener("resize", () => {
-    if (window.innerWidth > 1050) {
-      closeMobileMenu();
-    }
-  });
-}
-
-/* =========================================
-   6. TYPING ANIMATION
-========================================= */
-
-const typingWords = [
+const roles = [
   "Programmer",
   "Web Developer",
   "Cyber Expert",
   "Digital Creator",
-  "Technology Enthusiast",
-  "Future Software Developer"
+  "Software Developer",
+  "AI Enthusiast"
 ];
 
-let wordIndex = 0;
-let characterIndex = 0;
+let roleIndex = 0;
+let letterIndex = 0;
 let deleting = false;
 
-function runTypingAnimation() {
-  if (!elements.typingText || reducedMotion) {
+function typeRole() {
+  const currentRole = roles[roleIndex];
+
+  if (!deleting) {
+    letterIndex++;
+
+    typingText.textContent =
+      currentRole.substring(0, letterIndex);
+
+    if (letterIndex >= currentRole.length) {
+      deleting = true;
+      setTimeout(typeRole, 1600);
+      return;
+    }
+
+    setTimeout(typeRole, 90);
+
+  } else {
+    letterIndex--;
+
+    typingText.textContent =
+      currentRole.substring(0, letterIndex);
+
+    if (letterIndex <= 0) {
+      deleting = false;
+      roleIndex = (roleIndex + 1) % roles.length;
+    }
+
+    setTimeout(typeRole, 45);
+  }
+}
+
+typeRole();
+
+// Bangladesh time and live age
+const birthDate = new Date("2006-08-16T00:00:00+06:00");
+
+const ageDisplay = document.getElementById("ageDisplay");
+const birthdayCountdown =
+  document.getElementById("birthdayCountdown");
+
+const dhakaTime = document.getElementById("dhakaTime");
+
+const dayMs = 24 * 60 * 60 * 1000;
+
+function formatDuration(ms) {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  return `${days}d ${hours}h ${minutes}m ${seconds}s`;
+}
+
+function updateClock() {
+  const now = new Date();
+
+  const dhakaParts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Dhaka",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    weekday: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(now);
+
+  const parts = {};
+
+  dhakaParts.forEach(part => {
+    parts[part.type] = part.value;
+  });
+
+  const year = Number(parts.year);
+
+  let age = year - 2006;
+
+  const birthdayThisYear = new Date(
+    `${year}-08-16T00:00:00+06:00`
+  );
+
+  if (now < birthdayThisYear) {
+    age--;
+  }
+
+  const lastBirthday = new Date(
+    `${2006 + age}-08-16T00:00:00+06:00`
+  );
+
+  const nextBirthday = new Date(
+    `${2007 + age}-08-16T00:00:00+06:00`
+  );
+
+  ageDisplay.textContent =
+    `${age} years + ${formatDuration(now - lastBirthday)}`;
+
+  birthdayCountdown.textContent =
+    `Next birthday: ${formatDuration(nextBirthday - now)}`;
+
+  dhakaTime.textContent =
+    `Dhaka: ${parts.weekday}, ` +
+    `${parts.day}/${parts.month}/${parts.year} ` +
+    `${parts.hour}:${parts.minute}:${parts.second}`;
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+// Welcome voice
+const welcomeVoiceBtn =
+  document.getElementById("welcomeVoiceBtn");
+
+const voiceStatus =
+  document.getElementById("voiceStatus");
+
+welcomeVoiceBtn.addEventListener("click", () => {
+
+  if (!("speechSynthesis" in window)) {
+    voiceStatus.textContent =
+      "Voice is not supported in this browser.";
     return;
   }
-
-  const word = typingWords[wordIndex];
-
-  characterIndex += deleting ? -1 : 1;
-
-  elements.typingText.textContent = word.substring(
-    0,
-    characterIndex
-  );
-
-  let delay = deleting ? 45 : 95;
-
-  if (!deleting && characterIndex === word.length) {
-    deleting = true;
-    delay = 1500;
-  } else if (deleting && characterIndex === 0) {
-    deleting = false;
-    wordIndex = (wordIndex + 1) % typingWords.length;
-    delay = 350;
-  }
-
-  setTimeout(runTypingAnimation, delay);
-}
-
-runTypingAnimation();
-
-/* =========================================
-   7. VOICE GREETING
-========================================= */
-
-let selectedVoiceType = "male";
-let availableVoices = [];
-let currentUtterance = null;
-let greetingPlaying = false;
-
-const speechSupported =
-  "speechSynthesis" in window &&
-  "SpeechSynthesisUtterance" in window;
-
-function loadAvailableVoices() {
-  if (speechSupported) {
-    availableVoices = window.speechSynthesis.getVoices();
-  }
-}
-
-if (speechSupported) {
-  loadAvailableVoices();
-
-  window.speechSynthesis.addEventListener(
-    "voiceschanged",
-    loadAvailableVoices
-  );
-}
-
-function findGreetingVoice(type) {
-  const englishVoices = availableVoices.filter((voice) =>
-    voice.lang.toLowerCase().startsWith("en")
-  );
-
-  const pool = englishVoices.length
-    ? englishVoices
-    : availableVoices;
-
-  const maleHints = [
-    "david", "daniel", "james", "alex", "mark", "guy"
-  ];
-
-  const femaleHints = [
-    "zira", "samantha", "victoria", "karen", "jenny", "susan"
-  ];
-
-  const hints = type === "male" ? maleHints : femaleHints;
-
-  return pool.find((voice) =>
-    hints.some((hint) =>
-      voice.name.toLowerCase().includes(hint)
-    )
-  ) || pool[0] || null;
-}
-
-function stopGreeting() {
-  if (!speechSupported) {
-    return;
-  }
-
-  currentUtterance = null;
-  greetingPlaying = false;
 
   window.speechSynthesis.cancel();
 
-  setText(elements.voiceButton, "▶ Play Welcome Greeting");
-  setText(elements.voiceStatus, "Greeting stopped.");
-}
-
-function selectVoice(type) {
-  if (greetingPlaying) {
-    stopGreeting();
-  }
-
-  selectedVoiceType = type;
-
-  const isMale = type === "male";
-
-  if (elements.maleVoiceButton) {
-    elements.maleVoiceButton.classList.toggle(
-      "active",
-      isMale
-    );
-
-    elements.maleVoiceButton.setAttribute(
-      "aria-pressed",
-      String(isMale)
-    );
-  }
-
-  if (elements.femaleVoiceButton) {
-    elements.femaleVoiceButton.classList.toggle(
-      "active",
-      !isMale
-    );
-
-    elements.femaleVoiceButton.setAttribute(
-      "aria-pressed",
-      String(!isMale)
-    );
-  }
-
-  setText(
-    elements.voiceStatus,
-    isMale
-      ? "Male voice selected. Press play to listen."
-      : "Female voice selected. Press play to listen."
+  const message = new SpeechSynthesisUtterance(
+    "Assalamu Alaikum. Welcome to Emtiaz Official. " +
+    "Explore my projects, skills, family and friends."
   );
-}
 
-function playWelcomeGreeting() {
-  if (!speechSupported) {
-    setText(
-      elements.voiceStatus,
-      "Voice greeting is not supported on this browser."
-    );
+  message.lang = "en-US";
+  message.rate = 0.9;
+  message.pitch = 1;
 
-    return;
-  }
-
-  loadAvailableVoices();
-
-  const voice = findGreetingVoice(selectedVoiceType);
-  const parts = getDhakaParts();
-
-  let greeting = "Welcome to Emtiaz Official website.";
-
-  if (parts.weekday === "Friday") {
-    greeting += " Jummah Mubarak.";
-  }
-
-  const utterance = new SpeechSynthesisUtterance(greeting);
-
-  utterance.lang = voice ? voice.lang : "en-US";
-  utterance.rate = 1;
-  utterance.pitch = selectedVoiceType === "male" ? 0.9 : 1.1;
-  utterance.volume = 1;
-
-  if (voice) {
-    utterance.voice = voice;
-  }
-
-  currentUtterance = utterance;
-  greetingPlaying = true;
-
-  setText(elements.voiceButton, "■ Stop Greeting");
-  setText(elements.voiceStatus, "Playing welcome greeting...");
-
-  utterance.onend = () => {
-    if (currentUtterance !== utterance) {
-      return;
-    }
-
-    currentUtterance = null;
-    greetingPlaying = false;
-
-    setText(elements.voiceButton, "▶ Play Welcome Greeting");
-    setText(elements.voiceStatus, "Greeting finished.");
+  message.onstart = () => {
+    voiceStatus.textContent = "Playing welcome message...";
   };
 
-  utterance.onerror = () => {
-    if (currentUtterance !== utterance) {
-      return;
-    }
-
-    currentUtterance = null;
-    greetingPlaying = false;
-
-    setText(elements.voiceButton, "▶ Play Welcome Greeting");
-
-    setText(
-      elements.voiceStatus,
-      "Voice could not be played. Please try again."
-    );
+  message.onend = () => {
+    voiceStatus.textContent = "Welcome message finished.";
   };
 
-  window.speechSynthesis.speak(utterance);
-}
+  message.onerror = () => {
+    voiceStatus.textContent = "Voice could not be played.";
+  };
 
-if (elements.maleVoiceButton) {
-  elements.maleVoiceButton.addEventListener(
-    "click",
-    () => selectVoice("male")
-  );
-}
-
-if (elements.femaleVoiceButton) {
-  elements.femaleVoiceButton.addEventListener(
-    "click",
-    () => selectVoice("female")
-  );
-}
-
-if (elements.voiceButton) {
-  elements.voiceButton.addEventListener("click", () => {
-    if (greetingPlaying) {
-      stopGreeting();
-    } else {
-      playWelcomeGreeting();
-    }
-  });
-}
-
-selectVoice("male");
-
-/* =========================================
-   8. PROJECT DETAILS MODAL
-========================================= */
-
-let lastFocusedElement = null;
-
-function openProjectModal(title, description) {
-  if (!elements.projectModal) {
-    return;
-  }
-
-  lastFocusedElement = document.activeElement;
-
-  setText(elements.modalTitle, title);
-  setText(elements.modalDescription, description);
-
-  elements.projectModal.hidden = false;
-  document.body.style.overflow = "hidden";
-
-  if (elements.modalClose) {
-    elements.modalClose.focus();
-  }
-}
-
-function closeProjectModal() {
-  if (!elements.projectModal || elements.projectModal.hidden) {
-    return;
-  }
-
-  elements.projectModal.hidden = true;
-  document.body.style.overflow = "";
-
-  if (lastFocusedElement instanceof HTMLElement) {
-    lastFocusedElement.focus();
-  }
-}
-
-document.querySelectorAll(".project-details").forEach((button) => {
-  button.addEventListener("click", () => {
-    openProjectModal(
-      button.dataset.title || "Project Details",
-      button.dataset.description || "No details available."
-    );
-  });
+  window.speechSynthesis.speak(message);
 });
 
-if (elements.modalClose) {
-  elements.modalClose.addEventListener(
-    "click",
-    closeProjectModal
-  );
-}
-
-if (elements.projectModal) {
-  elements.projectModal.addEventListener("click", (event) => {
-    if (event.target === elements.projectModal) {
-      closeProjectModal();
-    }
-  });
-}
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    closeProjectModal();
-    closeMobileMenu();
-  }
-
-  if (
-    event.key === "Tab" &&
-    elements.projectModal &&
-    !elements.projectModal.hidden
-  ) {
-    event.preventDefault();
-
-    if (elements.modalClose) {
-      elements.modalClose.focus();
-    }
-  }
-});
-
-/* =========================================
-   9. CONTACT FORM
-========================================= */
-
-/*
-  GitHub Pages is a static hosting service.
-
-  This form opens the visitor's email application.
-  It does not directly send or store messages.
-*/
-
-if (elements.contactForm) {
-  elements.contactForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-
-    const name = elements.contactName?.value.trim() || "";
-    const email = elements.contactEmail?.value.trim() || "";
-    const message = elements.contactMessage?.value.trim() || "";
-
-    if (!name || !email || !message) {
-      setText(elements.formMessage, "Please complete all fields.");
-      return;
-    }
-
-    if (!elements.contactForm.checkValidity()) {
-      elements.contactForm.reportValidity();
-      return;
-    }
-
-    const subject = encodeURIComponent(
-      "Website message from " + name
-    );
-
-    const body = encodeURIComponent(
-      "Name: " + name +
-      "\nEmail: " + email +
-      "\n\nMessage:\n" + message
-    );
-
-    const mailtoLink =
-      "mailto:mdemtiaz36900@gmail.com" +
-      "?subject=" + subject +
-      "&body=" + body;
-
-    setText(
-      elements.formMessage,
-      "Opening your email application..."
-    );
-
-    window.location.href = mailtoLink;
-  });
-}
-
-/* =========================================
-   10. SCROLL REVEAL
-========================================= */
-
-const revealElements = document.querySelectorAll(
-  ".scroll-reveal"
-);
-
-if ("IntersectionObserver" in window && !reducedMotion) {
-  const revealObserver = new IntersectionObserver(
-    (entries, observer) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          entry.target.classList.remove("reveal-ready");
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    {
-      threshold: 0.08,
-      rootMargin: "0px 0px -20px 0px"
-    }
-  );
-
-  revealElements.forEach((element) => {
-    element.classList.add("reveal-ready");
-    revealObserver.observe(element);
-  });
-} else {
-  revealElements.forEach((element) => {
-    element.classList.add("visible");
-  });
-}
-
-/* =========================================
-   11. SCROLL PROGRESS & BACK TO TOP
-========================================= */
-
-function handleScroll() {
-  const scrollTop =
-    window.scrollY ||
-    document.documentElement.scrollTop;
-
-  const scrollHeight =
-    document.documentElement.scrollHeight -
-    document.documentElement.clientHeight;
-
-  const progress = scrollHeight > 0
-    ? Math.min(100, (scrollTop / scrollHeight) * 100)
-    : 0;
-
-  if (elements.scrollProgress) {
-    elements.scrollProgress.style.width = progress + "%";
-  }
-
-  if (elements.backToTop) {
-    elements.backToTop.classList.toggle(
-      "visible",
-      scrollTop > 400
-    );
-  }
-}
-
-window.addEventListener("scroll", handleScroll, {
-  passive: true
-});
-
-window.addEventListener("resize", handleScroll);
-
-handleScroll();
-
-if (elements.backToTop) {
-  elements.backToTop.addEventListener("click", () => {
-    window.scrollTo({
-      top: 0,
-      behavior: reducedMotion ? "auto" : "smooth"
-    });
-  });
-}
-
-/* =========================================
-   12. IMAGE FALLBACK
-========================================= */
-
-document.querySelectorAll("img").forEach((image) => {
-  function handleImageError() {
-    image.classList.add("image-unavailable");
-
-    image.style.backgroundColor = "var(--surface-solid)";
-    image.style.borderColor = "var(--border)";
-
-    image.alt = image.alt || "Image unavailable";
-  }
-
-  image.addEventListener("error", handleImageError);
-
-  if (image.complete && image.naturalWidth === 0) {
-    handleImageError();
-  }
-});
-
-/* =========================================
-   EMTIAZ OFFICIAL — SCRIPT COMPLETE
-========================================= */
+// Footer year
+document.getElementById("currentYear").textContent =
+  new Date().getFullYear();
