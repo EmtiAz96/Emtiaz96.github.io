@@ -1,217 +1,565 @@
+/* EMTIAZ OFFICIAL — COMPLETE SCRIPT.JS */
 "use strict";
 
-// Mobile navigation
-const menuToggle = document.getElementById("menuToggle");
-const navMenu = document.getElementById("navMenu");
+document.addEventListener("DOMContentLoaded", () => {
+  const $ = (selector, root = document) =>
+    root.querySelector(selector);
 
-menuToggle.addEventListener("click", () => {
-  const isOpen = navMenu.classList.toggle("open");
+  const $$ = (selector, root = document) =>
+    [...root.querySelectorAll(selector)];
 
-  menuToggle.setAttribute("aria-expanded", String(isOpen));
-  menuToggle.textContent = isOpen ? "✕" : "☰";
-});
+  /* Footer year */
+  const currentYear = $("#currentYear");
 
-navMenu.querySelectorAll("a").forEach(link => {
-  link.addEventListener("click", () => {
-    navMenu.classList.remove("open");
+  if (currentYear)
+    currentYear.textContent = String(new Date().getFullYear());
+
+  /* Mobile navigation */
+  const menuToggle = $("#menuToggle");
+  const navMenu = $("#navMenu");
+
+  const closeMenu = () => {
+    if (!menuToggle || !navMenu) return;
+
+    navMenu.classList.remove("active");
     menuToggle.setAttribute("aria-expanded", "false");
-    menuToggle.textContent = "☰";
-  });
-});
+    menuToggle.setAttribute(
+      "aria-label", "Open navigation menu"
+    );
+  };
 
-// Dark and light theme
-const themeToggle = document.getElementById("themeToggle");
+  if (menuToggle && navMenu) {
+    menuToggle.addEventListener("click", () => {
+      const opened = navMenu.classList.toggle("active");
 
-function setTheme(light) {
-  document.body.classList.toggle("light", light);
-  themeToggle.textContent = light ? "🌙" : "☀️";
+      menuToggle.setAttribute(
+        "aria-expanded", String(opened)
+      );
+
+      menuToggle.setAttribute(
+        "aria-label",
+        opened ? "Close navigation menu" : "Open navigation menu"
+      );
+    });
+
+    $$("a", navMenu).forEach(link =>
+      link.addEventListener("click", closeMenu)
+    );
+
+    document.addEventListener("click", event => {
+      if (
+        !navMenu.contains(event.target) &&
+        !menuToggle.contains(event.target)
+      ) closeMenu();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeMenu();
+    });
+  }
+
+  /* Theme toggle */
+  const themeToggle = $("#themeToggle");
+
+  const applyTheme = theme => {
+    const light = theme === "light";
+
+    document.body.classList.toggle("light-theme", light);
+
+    if (themeToggle) {
+      themeToggle.textContent = light ? "🌙" : "☀️";
+
+      themeToggle.setAttribute(
+        "aria-label",
+        light ? "Switch to dark mode" : "Switch to light mode"
+      );
+
+      themeToggle.title = light ? "Dark mode" : "Light mode";
+    }
+  };
+
+  let savedTheme = "dark";
 
   try {
-    localStorage.setItem("emtiaz-theme", light ? "light" : "dark");
-  } catch (error) {
-    console.log("Theme storage unavailable.");
+    savedTheme = localStorage.getItem("emtiaz-theme") || "dark";
+  } catch (_) {}
+
+  applyTheme(savedTheme);
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const next = document.body.classList.contains("light-theme")
+        ? "dark" : "light";
+
+      applyTheme(next);
+
+      try {
+        localStorage.setItem("emtiaz-theme", next);
+      } catch (_) {}
+    });
   }
-}
 
-try {
-  setTheme(localStorage.getItem("emtiaz-theme") === "light");
-} catch (error) {
-  setTheme(false);
-}
+  /* Typing animation */
+  const typingElement = $("#typingText");
 
-themeToggle.addEventListener("click", () => {
-  setTheme(!document.body.classList.contains("light"));
-});
+  const reducedMotion =
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-// Typing animation
-const typingText = document.getElementById("typingText");
+  if (typingElement) {
+    const words = [
+      "Programmer",
+      "Cyber Expert",
+      "Web Developer",
+      "Digital Creator",
+      "Freelancer",
+      "Technology Learner"
+    ];
 
-const roles = [
-  "Programmer",
-  "Web Developer",
-  "Cyber Expert",
-  "Digital Creator",
-  "Software Developer",
-  "AI Enthusiast"
-];
+    if (reducedMotion) {
+      typingElement.textContent = words[0];
+    } else {
+      let wordIndex = 0;
+      let charIndex = 0;
+      let deleting = false;
 
-let roleIndex = 0;
-let letterIndex = 0;
-let deleting = false;
+      const type = () => {
+        const word = words[wordIndex];
 
-function typeRole() {
-  const currentRole = roles[roleIndex];
+        charIndex += deleting ? -1 : 1;
+        typingElement.textContent = word.slice(0, charIndex);
 
-  if (!deleting) {
-    letterIndex++;
+        let delay = deleting ? 48 : 85;
 
-    typingText.textContent =
-      currentRole.substring(0, letterIndex);
+        if (!deleting && charIndex >= word.length) {
+          deleting = true;
+          delay = 1250;
+        } else if (deleting && charIndex <= 0) {
+          deleting = false;
+          wordIndex = (wordIndex + 1) % words.length;
+          delay = 320;
+        }
 
-    if (letterIndex >= currentRole.length) {
-      deleting = true;
-      setTimeout(typeRole, 1600);
+        window.setTimeout(type, delay);
+      };
+
+      type();
+    }
+  }
+
+  /* Reveal elements */
+  const revealElements = $$(".scroll-reveal");
+
+  if ("IntersectionObserver" in window && !reducedMotion) {
+    const revealObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+
+    revealElements.forEach(element =>
+      revealObserver.observe(element)
+    );
+  } else {
+    revealElements.forEach(element =>
+      element.classList.add("visible")
+    );
+  }
+
+  /* Stat count-up */
+  const statNumbers = $$(".stat-number");
+
+  const animateCounter = element => {
+    if (element.dataset.animated === "true") return;
+
+    element.dataset.animated = "true";
+
+    const target = Number(element.dataset.target);
+
+    if (!Number.isFinite(target)) return;
+
+    if (reducedMotion) {
+      element.textContent = target.toLocaleString();
       return;
     }
 
-    setTimeout(typeRole, 90);
+    const start = performance.now();
+    const duration = 1400;
 
+    const tick = now => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+
+      element.textContent =
+        Math.floor(target * eased).toLocaleString();
+
+      if (progress < 1) requestAnimationFrame(tick);
+    };
+
+    requestAnimationFrame(tick);
+  };
+
+  if ("IntersectionObserver" in window) {
+    const statsObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            animateCounter(entry.target);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.4 }
+    );
+
+    statNumbers.forEach(element =>
+      statsObserver.observe(element)
+    );
   } else {
-    letterIndex--;
-
-    typingText.textContent =
-      currentRole.substring(0, letterIndex);
-
-    if (letterIndex <= 0) {
-      deleting = false;
-      roleIndex = (roleIndex + 1) % roles.length;
-    }
-
-    setTimeout(typeRole, 45);
+    statNumbers.forEach(animateCounter);
   }
-}
 
-typeRole();
+  /* Accurate Bangladesh-time age counter */
+  const ageNodes = {
+    years: $("#ageYears"),
+    days: $("#ageDays"),
+    hours: $("#ageHours"),
+    minutes: $("#ageMinutes"),
+    seconds: $("#ageSeconds")
+  };
 
-// Bangladesh time and live age
-const birthDate = new Date("2006-08-16T00:00:00+06:00");
+  const birthTimestamp =
+    new Date("2006-08-16T00:00:00+06:00").getTime();
 
-const ageDisplay = document.getElementById("ageDisplay");
-const birthdayCountdown =
-  document.getElementById("birthdayCountdown");
-
-const dhakaTime = document.getElementById("dhakaTime");
-
-const dayMs = 24 * 60 * 60 * 1000;
-
-function formatDuration(ms) {
-  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
-
-  const days = Math.floor(totalSeconds / 86400);
-  const hours = Math.floor((totalSeconds % 86400) / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-
-  return `${days}d ${hours}h ${minutes}m ${seconds}s`;
-}
-
-function updateClock() {
-  const now = new Date();
-
-  const dhakaParts = new Intl.DateTimeFormat("en-GB", {
+  const dhakaFormatter = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Dhaka",
     year: "numeric",
     month: "numeric",
-    day: "numeric",
-    weekday: "long",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23"
-  }).formatToParts(now);
-
-  const parts = {};
-
-  dhakaParts.forEach(part => {
-    parts[part.type] = part.value;
+    day: "numeric"
   });
 
-  const year = Number(parts.year);
+  const dhakaParts = date => {
+    const result = {};
 
-  let age = year - 2006;
+    dhakaFormatter.formatToParts(date).forEach(part => {
+      if (part.type !== "literal")
+        result[part.type] = Number(part.value);
+    });
 
-  const birthdayThisYear = new Date(
-    `${year}-08-16T00:00:00+06:00`
-  );
+    return result;
+  };
 
-  if (now < birthdayThisYear) {
-    age--;
+  const updateAgeCounter = () => {
+    const now = new Date();
+    const elapsed = Math.max(0, now.getTime() - birthTimestamp);
+    const totalSeconds = Math.floor(elapsed / 1000);
+    const parts = dhakaParts(now);
+
+    let years = parts.year - 2006;
+
+    if (
+      parts.month < 8 ||
+      (parts.month === 8 && parts.day < 16)
+    ) years--;
+
+    const values = {
+      years: Math.max(0, years),
+      days: Math.floor(totalSeconds / 86400),
+      hours: Math.floor(totalSeconds / 3600),
+      minutes: Math.floor(totalSeconds / 60),
+      seconds: totalSeconds
+    };
+
+    Object.entries(ageNodes).forEach(([key, node]) => {
+      if (node) node.textContent = values[key].toLocaleString();
+    });
+  };
+
+  const hasAgeCounter = Object.values(ageNodes).some(Boolean);
+
+  if (hasAgeCounter) {
+    updateAgeCounter();
+    window.setInterval(updateAgeCounter, 1000);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) updateAgeCounter();
+    });
   }
 
-  const lastBirthday = new Date(
-    `${2006 + age}-08-16T00:00:00+06:00`
-  );
+  /* Project details modal */
+  const projectModal = $("#projectModal");
+  const modalTitle = $("#projectModalTitle");
+  const modalDescription = $("#projectModalDescription");
+  const modalClose = $("#projectModalClose");
+  const modalDone = $("#modalDone");
 
-  const nextBirthday = new Date(
-    `${2007 + age}-08-16T00:00:00+06:00`
-  );
+  let previousFocus = null;
 
-  ageDisplay.textContent =
-    `${age} years + ${formatDuration(now - lastBirthday)}`;
+  const closeProjectModal = () => {
+    if (!projectModal) return;
 
-  birthdayCountdown.textContent =
-    `Next birthday: ${formatDuration(nextBirthday - now)}`;
+    projectModal.classList.remove("active");
+    projectModal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
 
-  dhakaTime.textContent =
-    `Dhaka: ${parts.weekday}, ` +
-    `${parts.day}/${parts.month}/${parts.year} ` +
-    `${parts.hour}:${parts.minute}:${parts.second}`;
-}
+    if (previousFocus) previousFocus.focus();
+  };
 
-updateClock();
-setInterval(updateClock, 1000);
+  $$(".project-details-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      if (!projectModal) return;
 
-// Welcome voice
-const welcomeVoiceBtn =
-  document.getElementById("welcomeVoiceBtn");
+      previousFocus = button;
 
-const voiceStatus =
-  document.getElementById("voiceStatus");
+      if (modalTitle)
+        modalTitle.textContent =
+          button.dataset.title || "Project Details";
 
-welcomeVoiceBtn.addEventListener("click", () => {
+      if (modalDescription)
+        modalDescription.textContent =
+          button.dataset.description ||
+          "More information will be available soon.";
 
-  if (!("speechSynthesis" in window)) {
-    voiceStatus.textContent =
-      "Voice is not supported in this browser.";
-    return;
+      projectModal.classList.add("active");
+      projectModal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+
+      modalClose?.focus();
+    });
+  });
+
+  modalClose?.addEventListener("click", closeProjectModal);
+  modalDone?.addEventListener("click", closeProjectModal);
+
+  projectModal?.addEventListener("click", event => {
+    if (event.target === projectModal) closeProjectModal();
+  });
+
+  document.addEventListener("keydown", event => {
+    if (
+      event.key === "Escape" &&
+      projectModal?.classList.contains("active")
+    ) closeProjectModal();
+  });
+
+  /* Contact form */
+  const contactForm = $("#contactForm");
+  const formMessage = $("#formMessage");
+
+  if (contactForm) {
+    contactForm.addEventListener("submit", event => {
+      event.preventDefault();
+
+      const name = $("#contactName")?.value.trim() || "";
+      const email = $("#contactEmail")?.value.trim() || "";
+      const message = $("#contactMessage")?.value.trim() || "";
+
+      if (!name || !email || !message) {
+        if (formMessage)
+          formMessage.textContent = "Please complete all fields.";
+        return;
+      }
+
+      const subject = encodeURIComponent(
+        `Website message from ${name}`
+      );
+
+      const body = encodeURIComponent(
+        `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
+      );
+
+      if (formMessage)
+        formMessage.textContent =
+          "Opening your email app. Please review and send the prepared message.";
+
+      window.location.href =
+        `mailto:mdemtiaz36900@gmail.com?subject=${subject}&body=${body}`;
+    });
   }
 
-  window.speechSynthesis.cancel();
+  /* Back-to-top button */
+  const backToTop = $("#backToTop");
 
-  const message = new SpeechSynthesisUtterance(
-    "Assalamu Alaikum. Welcome to Emtiaz Official. " +
-    "Explore my projects, skills, family and friends."
+  const updateBackToTop = () => {
+    if (backToTop)
+      backToTop.classList.toggle("show", window.scrollY > 450);
+  };
+
+  window.addEventListener("scroll", updateBackToTop, {
+    passive: true
+  });
+
+  backToTop?.addEventListener("click", () =>
+    window.scrollTo({
+      top: 0,
+      behavior: reducedMotion ? "auto" : "smooth"
+    })
   );
 
-  message.lang = "en-US";
-  message.rate = 0.9;
-  message.pitch = 1;
+  updateBackToTop();
 
-  message.onstart = () => {
-    voiceStatus.textContent = "Playing welcome message...";
+  /* Scroll progress indicator */
+  const scrollProgress = document.createElement("div");
+
+  scrollProgress.className = "scroll-progress";
+  scrollProgress.setAttribute("aria-hidden", "true");
+  document.body.appendChild(scrollProgress);
+
+  const updateScrollProgress = () => {
+    const maxScroll =
+      document.documentElement.scrollHeight - window.innerHeight;
+
+    const percent = maxScroll > 0
+      ? (window.scrollY / maxScroll) * 100 : 0;
+
+    scrollProgress.style.width =
+      `${Math.min(100, Math.max(0, percent))}%`;
   };
 
-  message.onend = () => {
-    voiceStatus.textContent = "Welcome message finished.";
+  window.addEventListener("scroll", updateScrollProgress, {
+    passive: true
+  });
+
+  window.addEventListener("resize", updateScrollProgress, {
+    passive: true
+  });
+
+  updateScrollProgress();
+
+  /* Active navigation link */
+  const sections = $$("main section[id]");
+  const navigationLinks = $$("#navMenu a[href^='#']");
+
+  if (
+    "IntersectionObserver" in window &&
+    sections.length &&
+    navigationLinks.length
+  ) {
+    const sectionObserver = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+
+          navigationLinks.forEach(link => {
+            link.classList.toggle(
+              "active",
+              link.getAttribute("href") === `#${entry.target.id}`
+            );
+          });
+        });
+      },
+      {
+        rootMargin: "-30% 0px -60% 0px",
+        threshold: 0
+      }
+    );
+
+    sections.forEach(section => sectionObserver.observe(section));
+  }
+
+  /* Smooth in-page links */
+  $$("a[href^='#']").forEach(link => {
+    link.addEventListener("click", event => {
+      const selector = link.getAttribute("href");
+
+      if (!selector || selector === "#") return;
+
+      const target = document.querySelector(selector);
+
+      if (!target) return;
+
+      event.preventDefault();
+
+      target.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "start"
+      });
+
+      if (navMenu?.contains(link)) closeMenu();
+    });
+  });
+
+  /* External link safety */
+  $$('a[target="_blank"]').forEach(link => {
+    link.setAttribute("rel", "noopener noreferrer");
+  });
+
+  /* Welcome voice */
+  const welcomeButton = $("#welcomeVoiceBtn");
+  const voiceStatus = $("#voiceStatus");
+
+  let welcomeSpoken = false;
+
+  const speakWelcome = () => {
+    if (
+      !("speechSynthesis" in window) ||
+      !("SpeechSynthesisUtterance" in window)
+    ) {
+      if (voiceStatus)
+        voiceStatus.textContent =
+          "Voice playback is not supported by this browser.";
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(
+      "Welcome to Emtiaz Official Website."
+    );
+
+    utterance.lang = "en-US";
+    utterance.rate = 0.92;
+    utterance.pitch = 1;
+
+    utterance.onstart = () => {
+      if (voiceStatus)
+        voiceStatus.textContent = "Playing welcome message…";
+    };
+
+    utterance.onend = () => {
+      if (voiceStatus)
+        voiceStatus.textContent = "Welcome message finished.";
+    };
+
+    utterance.onerror = () => {
+      if (voiceStatus)
+        voiceStatus.textContent =
+          "Tap the button to play the welcome message.";
+    };
+
+    window.speechSynthesis.speak(utterance);
+    welcomeSpoken = true;
   };
 
-  message.onerror = () => {
-    voiceStatus.textContent = "Voice could not be played.";
+  welcomeButton?.addEventListener("click", speakWelcome);
+
+  const firstInteraction = () => {
+    if (welcomeSpoken) return;
+
+    speakWelcome();
+
+    document.removeEventListener("pointerdown", firstInteraction);
+    document.removeEventListener("keydown", firstInteraction);
   };
 
-  window.speechSynthesis.speak(message);
+  document.addEventListener("pointerdown", firstInteraction, {
+    once: true
+  });
+
+  document.addEventListener("keydown", firstInteraction, {
+    once: true
+  });
+
+  /* Page ready marker */
+  window.addEventListener("load", () =>
+    document.body.classList.add("page-loaded"),
+    { once: true }
+  );
+
+  console.log("Emtiaz Official — website scripts ready.");
 });
-
-// Footer year
-document.getElementById("currentYear").textContent =
-  new Date().getFullYear();
