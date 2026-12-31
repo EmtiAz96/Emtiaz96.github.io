@@ -1,565 +1,231 @@
-/* EMTIAZ OFFICIAL — COMPLETE SCRIPT.JS */
-"use strict";
+/* Emtiaz Official — JavaScript */
 
 document.addEventListener("DOMContentLoaded", () => {
-  const $ = (selector, root = document) =>
-    root.querySelector(selector);
 
-  const $$ = (selector, root = document) =>
-    [...root.querySelectorAll(selector)];
+    const $ = id => document.getElementById(id);
 
-  /* Footer year */
-  const currentYear = $("#currentYear");
+    // Bangladesh time
+    const timeZone = "Asia/Dhaka";
 
-  if (currentYear)
-    currentYear.textContent = String(new Date().getFullYear());
-
-  /* Mobile navigation */
-  const menuToggle = $("#menuToggle");
-  const navMenu = $("#navMenu");
-
-  const closeMenu = () => {
-    if (!menuToggle || !navMenu) return;
-
-    navMenu.classList.remove("active");
-    menuToggle.setAttribute("aria-expanded", "false");
-    menuToggle.setAttribute(
-      "aria-label", "Open navigation menu"
-    );
-  };
-
-  if (menuToggle && navMenu) {
-    menuToggle.addEventListener("click", () => {
-      const opened = navMenu.classList.toggle("active");
-
-      menuToggle.setAttribute(
-        "aria-expanded", String(opened)
-      );
-
-      menuToggle.setAttribute(
-        "aria-label",
-        opened ? "Close navigation menu" : "Open navigation menu"
-      );
-    });
-
-    $$("a", navMenu).forEach(link =>
-      link.addEventListener("click", closeMenu)
-    );
-
-    document.addEventListener("click", event => {
-      if (
-        !navMenu.contains(event.target) &&
-        !menuToggle.contains(event.target)
-      ) closeMenu();
-    });
-
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape") closeMenu();
-    });
-  }
-
-  /* Theme toggle */
-  const themeToggle = $("#themeToggle");
-
-  const applyTheme = theme => {
-    const light = theme === "light";
-
-    document.body.classList.toggle("light-theme", light);
-
-    if (themeToggle) {
-      themeToggle.textContent = light ? "🌙" : "☀️";
-
-      themeToggle.setAttribute(
-        "aria-label",
-        light ? "Switch to dark mode" : "Switch to light mode"
-      );
-
-      themeToggle.title = light ? "Dark mode" : "Light mode";
+    function setText(ids, value) {
+        ids.forEach(id => {
+            const element = $(id);
+            if (element) element.textContent = value;
+        });
     }
-  };
 
-  let savedTheme = "dark";
+    function updateClock() {
+        const now = new Date();
 
-  try {
-    savedTheme = localStorage.getItem("emtiaz-theme") || "dark";
-  } catch (_) {}
+        const date = now.toLocaleDateString("en-GB", {
+            timeZone,
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
 
-  applyTheme(savedTheme);
+        const time = now.toLocaleTimeString("en-GB", {
+            timeZone,
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: true
+        });
 
-  if (themeToggle) {
-    themeToggle.addEventListener("click", () => {
-      const next = document.body.classList.contains("light-theme")
-        ? "dark" : "light";
+        setText(["date", "currentDate"], date);
+        setText(["clock", "currentTime", "time"], time);
 
-      applyTheme(next);
+        setText(
+            ["datetime", "dateTime", "date-time"],
+            date + " | " + time
+        );
 
-      try {
-        localStorage.setItem("emtiaz-theme", next);
-      } catch (_) {}
-    });
-  }
+        const day = now.toLocaleDateString("en-US", {
+            timeZone,
+            weekday: "long"
+        });
 
-  /* Typing animation */
-  const typingElement = $("#typingText");
+        const friday = day === "Friday";
 
-  const reducedMotion =
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        setText(
+            ["jummah", "friday-message", "jummah-message"],
+            friday ? "Jummah Mubarak ❤️" : ""
+        );
+    }
 
-  if (typingElement) {
-    const words = [
-      "Programmer",
-      "Cyber Expert",
-      "Web Developer",
-      "Digital Creator",
-      "Freelancer",
-      "Technology Learner"
-    ];
+    // Age and birthday countdown
+    const birth = new Date(
+        "2006-08-16T00:00:00+06:00"
+    );
 
-    if (reducedMotion) {
-      typingElement.textContent = words[0];
-    } else {
-      let wordIndex = 0;
-      let charIndex = 0;
-      let deleting = false;
+    function updateAge() {
+        const now = new Date();
 
-      const type = () => {
-        const word = words[wordIndex];
+        const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone,
+            year: "numeric",
+            month: "numeric",
+            day: "numeric"
+        }).formatToParts(now);
 
-        charIndex += deleting ? -1 : 1;
-        typingElement.textContent = word.slice(0, charIndex);
+        const get = type =>
+            Number(parts.find(p => p.type === type).value);
 
-        let delay = deleting ? 48 : 85;
+        const year = get("year");
+        const month = get("month");
+        const day = get("day");
 
-        if (!deleting && charIndex >= word.length) {
-          deleting = true;
-          delay = 1250;
-        } else if (deleting && charIndex <= 0) {
-          deleting = false;
-          wordIndex = (wordIndex + 1) % words.length;
-          delay = 320;
+        let age = year - 2006;
+
+        if (month < 8 || (month === 8 && day < 16)) {
+            age--;
         }
 
-        window.setTimeout(type, delay);
-      };
-
-      type();
-    }
-  }
-
-  /* Reveal elements */
-  const revealElements = $$(".scroll-reveal");
-
-  if ("IntersectionObserver" in window && !reducedMotion) {
-    const revealObserver = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12 }
-    );
-
-    revealElements.forEach(element =>
-      revealObserver.observe(element)
-    );
-  } else {
-    revealElements.forEach(element =>
-      element.classList.add("visible")
-    );
-  }
-
-  /* Stat count-up */
-  const statNumbers = $$(".stat-number");
-
-  const animateCounter = element => {
-    if (element.dataset.animated === "true") return;
-
-    element.dataset.animated = "true";
-
-    const target = Number(element.dataset.target);
-
-    if (!Number.isFinite(target)) return;
-
-    if (reducedMotion) {
-      element.textContent = target.toLocaleString();
-      return;
-    }
-
-    const start = performance.now();
-    const duration = 1400;
-
-    const tick = now => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-
-      element.textContent =
-        Math.floor(target * eased).toLocaleString();
-
-      if (progress < 1) requestAnimationFrame(tick);
-    };
-
-    requestAnimationFrame(tick);
-  };
-
-  if ("IntersectionObserver" in window) {
-    const statsObserver = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            animateCounter(entry.target);
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.4 }
-    );
-
-    statNumbers.forEach(element =>
-      statsObserver.observe(element)
-    );
-  } else {
-    statNumbers.forEach(animateCounter);
-  }
-
-  /* Accurate Bangladesh-time age counter */
-  const ageNodes = {
-    years: $("#ageYears"),
-    days: $("#ageDays"),
-    hours: $("#ageHours"),
-    minutes: $("#ageMinutes"),
-    seconds: $("#ageSeconds")
-  };
-
-  const birthTimestamp =
-    new Date("2006-08-16T00:00:00+06:00").getTime();
-
-  const dhakaFormatter = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Dhaka",
-    year: "numeric",
-    month: "numeric",
-    day: "numeric"
-  });
-
-  const dhakaParts = date => {
-    const result = {};
-
-    dhakaFormatter.formatToParts(date).forEach(part => {
-      if (part.type !== "literal")
-        result[part.type] = Number(part.value);
-    });
-
-    return result;
-  };
-
-  const updateAgeCounter = () => {
-    const now = new Date();
-    const elapsed = Math.max(0, now.getTime() - birthTimestamp);
-    const totalSeconds = Math.floor(elapsed / 1000);
-    const parts = dhakaParts(now);
-
-    let years = parts.year - 2006;
-
-    if (
-      parts.month < 8 ||
-      (parts.month === 8 && parts.day < 16)
-    ) years--;
-
-    const values = {
-      years: Math.max(0, years),
-      days: Math.floor(totalSeconds / 86400),
-      hours: Math.floor(totalSeconds / 3600),
-      minutes: Math.floor(totalSeconds / 60),
-      seconds: totalSeconds
-    };
-
-    Object.entries(ageNodes).forEach(([key, node]) => {
-      if (node) node.textContent = values[key].toLocaleString();
-    });
-  };
-
-  const hasAgeCounter = Object.values(ageNodes).some(Boolean);
-
-  if (hasAgeCounter) {
-    updateAgeCounter();
-    window.setInterval(updateAgeCounter, 1000);
-
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) updateAgeCounter();
-    });
-  }
-
-  /* Project details modal */
-  const projectModal = $("#projectModal");
-  const modalTitle = $("#projectModalTitle");
-  const modalDescription = $("#projectModalDescription");
-  const modalClose = $("#projectModalClose");
-  const modalDone = $("#modalDone");
-
-  let previousFocus = null;
-
-  const closeProjectModal = () => {
-    if (!projectModal) return;
-
-    projectModal.classList.remove("active");
-    projectModal.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-
-    if (previousFocus) previousFocus.focus();
-  };
-
-  $$(".project-details-btn").forEach(button => {
-    button.addEventListener("click", () => {
-      if (!projectModal) return;
-
-      previousFocus = button;
-
-      if (modalTitle)
-        modalTitle.textContent =
-          button.dataset.title || "Project Details";
-
-      if (modalDescription)
-        modalDescription.textContent =
-          button.dataset.description ||
-          "More information will be available soon.";
-
-      projectModal.classList.add("active");
-      projectModal.setAttribute("aria-hidden", "false");
-      document.body.style.overflow = "hidden";
-
-      modalClose?.focus();
-    });
-  });
-
-  modalClose?.addEventListener("click", closeProjectModal);
-  modalDone?.addEventListener("click", closeProjectModal);
-
-  projectModal?.addEventListener("click", event => {
-    if (event.target === projectModal) closeProjectModal();
-  });
-
-  document.addEventListener("keydown", event => {
-    if (
-      event.key === "Escape" &&
-      projectModal?.classList.contains("active")
-    ) closeProjectModal();
-  });
-
-  /* Contact form */
-  const contactForm = $("#contactForm");
-  const formMessage = $("#formMessage");
-
-  if (contactForm) {
-    contactForm.addEventListener("submit", event => {
-      event.preventDefault();
-
-      const name = $("#contactName")?.value.trim() || "";
-      const email = $("#contactEmail")?.value.trim() || "";
-      const message = $("#contactMessage")?.value.trim() || "";
-
-      if (!name || !email || !message) {
-        if (formMessage)
-          formMessage.textContent = "Please complete all fields.";
-        return;
-      }
-
-      const subject = encodeURIComponent(
-        `Website message from ${name}`
-      );
-
-      const body = encodeURIComponent(
-        `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
-      );
-
-      if (formMessage)
-        formMessage.textContent =
-          "Opening your email app. Please review and send the prepared message.";
-
-      window.location.href =
-        `mailto:mdemtiaz36900@gmail.com?subject=${subject}&body=${body}`;
-    });
-  }
-
-  /* Back-to-top button */
-  const backToTop = $("#backToTop");
-
-  const updateBackToTop = () => {
-    if (backToTop)
-      backToTop.classList.toggle("show", window.scrollY > 450);
-  };
-
-  window.addEventListener("scroll", updateBackToTop, {
-    passive: true
-  });
-
-  backToTop?.addEventListener("click", () =>
-    window.scrollTo({
-      top: 0,
-      behavior: reducedMotion ? "auto" : "smooth"
-    })
-  );
-
-  updateBackToTop();
-
-  /* Scroll progress indicator */
-  const scrollProgress = document.createElement("div");
-
-  scrollProgress.className = "scroll-progress";
-  scrollProgress.setAttribute("aria-hidden", "true");
-  document.body.appendChild(scrollProgress);
-
-  const updateScrollProgress = () => {
-    const maxScroll =
-      document.documentElement.scrollHeight - window.innerHeight;
-
-    const percent = maxScroll > 0
-      ? (window.scrollY / maxScroll) * 100 : 0;
-
-    scrollProgress.style.width =
-      `${Math.min(100, Math.max(0, percent))}%`;
-  };
-
-  window.addEventListener("scroll", updateScrollProgress, {
-    passive: true
-  });
-
-  window.addEventListener("resize", updateScrollProgress, {
-    passive: true
-  });
-
-  updateScrollProgress();
-
-  /* Active navigation link */
-  const sections = $$("main section[id]");
-  const navigationLinks = $$("#navMenu a[href^='#']");
-
-  if (
-    "IntersectionObserver" in window &&
-    sections.length &&
-    navigationLinks.length
-  ) {
-    const sectionObserver = new IntersectionObserver(
-      entries => {
-        entries.forEach(entry => {
-          if (!entry.isIntersecting) return;
-
-          navigationLinks.forEach(link => {
-            link.classList.toggle(
-              "active",
-              link.getAttribute("href") === `#${entry.target.id}`
+        setText(["age", "ageCounter"], age + " Years");
+
+        const seconds = Math.max(
+            0,
+            Math.floor((now - birth) / 1000)
+        );
+
+        const days = Math.floor(seconds / 86400);
+        const hours = Math.floor(seconds / 3600) % 24;
+        const minutes = Math.floor(seconds / 60) % 60;
+        const secs = seconds % 60;
+
+        setText(
+            ["age-counter"],
+            `${days} Days ${hours} Hours ` +
+            `${minutes} Minutes ${secs} Seconds`
+        );
+
+        let nextBirthday = new Date(
+            `${year}-08-16T00:00:00+06:00`
+        );
+
+        if (now >= nextBirthday) {
+            nextBirthday = new Date(
+                `${year + 1}-08-16T00:00:00+06:00`
             );
-          });
-        });
-      },
-      {
-        rootMargin: "-30% 0px -60% 0px",
-        threshold: 0
-      }
-    );
+        }
 
-    sections.forEach(section => sectionObserver.observe(section));
-  }
+        const remaining = Math.max(
+            0,
+            Math.floor((nextBirthday - now) / 1000)
+        );
 
-  /* Smooth in-page links */
-  $$("a[href^='#']").forEach(link => {
-    link.addEventListener("click", event => {
-      const selector = link.getAttribute("href");
+        const d = Math.floor(remaining / 86400);
+        const h = Math.floor(remaining / 3600) % 24;
+        const m = Math.floor(remaining / 60) % 60;
+        const s = remaining % 60;
 
-      if (!selector || selector === "#") return;
-
-      const target = document.querySelector(selector);
-
-      if (!target) return;
-
-      event.preventDefault();
-
-      target.scrollIntoView({
-        behavior: reducedMotion ? "auto" : "smooth",
-        block: "start"
-      });
-
-      if (navMenu?.contains(link)) closeMenu();
-    });
-  });
-
-  /* External link safety */
-  $$('a[target="_blank"]').forEach(link => {
-    link.setAttribute("rel", "noopener noreferrer");
-  });
-
-  /* Welcome voice */
-  const welcomeButton = $("#welcomeVoiceBtn");
-  const voiceStatus = $("#voiceStatus");
-
-  let welcomeSpoken = false;
-
-  const speakWelcome = () => {
-    if (
-      !("speechSynthesis" in window) ||
-      !("SpeechSynthesisUtterance" in window)
-    ) {
-      if (voiceStatus)
-        voiceStatus.textContent =
-          "Voice playback is not supported by this browser.";
-      return;
+        setText(
+            ["countdown", "birthday-countdown"],
+            `${d}d ${h}h ${m}m ${s}s`
+        );
     }
 
-    window.speechSynthesis.cancel();
+    // Dark and light mode
+    function toggleTheme() {
+        const light = document.body.classList.toggle(
+            "light-mode"
+        );
 
-    const utterance = new SpeechSynthesisUtterance(
-      "Welcome to Emtiaz Official Website."
+        try {
+            localStorage.setItem(
+                "emtiaz-theme",
+                light ? "light" : "dark"
+            );
+        } catch (error) {
+            console.log("Theme storage unavailable");
+        }
+    }
+
+    try {
+        if (localStorage.getItem("emtiaz-theme") === "light") {
+            document.body.classList.add("light-mode");
+        }
+    } catch (error) {
+        console.log("Theme storage unavailable");
+    }
+
+    window.toggleTheme = toggleTheme;
+    window.toggleMode = toggleTheme;
+    window.toggleDarkMode = toggleTheme;
+
+    const themeButtons = document.querySelectorAll(
+        "#theme-toggle, #themeToggle, #darkModeToggle"
     );
 
-    utterance.lang = "en-US";
-    utterance.rate = 0.92;
-    utterance.pitch = 1;
+    themeButtons.forEach(button => {
+        if (!button.hasAttribute("onclick")) {
+            button.addEventListener("click", toggleTheme);
+        }
+    });
 
-    utterance.onstart = () => {
-      if (voiceStatus)
-        voiceStatus.textContent = "Playing welcome message…";
+    // Voice system
+    function speak(text, voiceType = "female") {
+        if (!("speechSynthesis" in window)) return;
+
+        window.speechSynthesis.cancel();
+
+        const message = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices();
+
+        const englishVoices = voices.filter(
+            voice => voice.lang.startsWith("en")
+        );
+
+        if (englishVoices.length) {
+            message.voice = voiceType === "male"
+                ? englishVoices[0]
+                : englishVoices[englishVoices.length - 1];
+        }
+
+        message.lang = "en-US";
+        message.rate = 0.9;
+        message.pitch = voiceType === "male" ? 0.8 : 1.2;
+
+        window.speechSynthesis.speak(message);
+    }
+
+    window.speak = speak;
+
+    window.maleVoice = function () {
+        speak("Welcome to Emtiaz Official.", "male");
     };
 
-    utterance.onend = () => {
-      if (voiceStatus)
-        voiceStatus.textContent = "Welcome message finished.";
+    window.femaleVoice = function () {
+        speak("Welcome to Emtiaz Official.", "female");
     };
 
-    utterance.onerror = () => {
-      if (voiceStatus)
-        voiceStatus.textContent =
-          "Tap the button to play the welcome message.";
-    };
+    window.speakMale = window.maleVoice;
+    window.speakFemale = window.femaleVoice;
 
-    window.speechSynthesis.speak(utterance);
-    welcomeSpoken = true;
-  };
+    // Smooth navigation
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+        link.addEventListener("click", event => {
+            const target = document.getElementById(
+                link.getAttribute("href").slice(1)
+            );
 
-  welcomeButton?.addEventListener("click", speakWelcome);
+            if (target) {
+                event.preventDefault();
 
-  const firstInteraction = () => {
-    if (welcomeSpoken) return;
+                target.scrollIntoView({
+                    behavior: "smooth"
+                });
+            }
+        });
+    });
 
-    speakWelcome();
+    // Start
+    function updateAll() {
+        updateClock();
+        updateAge();
+    }
 
-    document.removeEventListener("pointerdown", firstInteraction);
-    document.removeEventListener("keydown", firstInteraction);
-  };
-
-  document.addEventListener("pointerdown", firstInteraction, {
-    once: true
-  });
-
-  document.addEventListener("keydown", firstInteraction, {
-    once: true
-  });
-
-  /* Page ready marker */
-  window.addEventListener("load", () =>
-    document.body.classList.add("page-loaded"),
-    { once: true }
-  );
-
-  console.log("Emtiaz Official — website scripts ready.");
+    updateAll();
+    setInterval(updateAll, 1000);
 });
