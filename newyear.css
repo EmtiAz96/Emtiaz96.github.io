@@ -1,0 +1,170 @@
+/* EMTIAZ OFFICIAL — NEW YEAR RGB EXPERIENCE */
+
+#ny-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at center,
+    #182044 0%,
+    #080b20 45%,
+    #02030a 100%
+  );
+  color: white;
+  font-family: system-ui, sans-serif;
+  isolation: isolate;
+}
+
+#ny-screen[hidden] {
+  display: none !important;
+}
+
+#ny-screen .ny-content {
+  position: relative;
+  z-index: 2;
+  width: 94%;
+  text-align: center;
+}
+
+#ny-screen .ny-label {
+  font-size: clamp(12px, 2vw, 20px);
+  letter-spacing: .3em;
+  color: #d4dcff;
+  margin-bottom: 25px;
+}
+
+#ny-screen .ny-name {
+  font-size: clamp(3rem, 12vw, 10rem);
+  font-weight: 950;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  color: var(--ny-color, #00eaff);
+  text-shadow:
+    0 0 15px var(--ny-color),
+    0 0 40px var(--ny-color),
+    0 0 85px var(--ny-color);
+  animation: ny-appear 2.5s ease both;
+}
+
+#ny-screen .ny-special {
+  color: #ffd700;
+  font-size: clamp(3.5rem, 14vw, 11rem);
+  text-shadow:
+    0 0 18px #ffcc00,
+    0 0 45px #ff9100,
+    0 0 90px #ff00aa;
+}
+
+#ny-screen .ny-crown {
+  font-size: clamp(3rem, 8vw, 6rem);
+  margin-bottom: 12px;
+  animation: ny-float 1.5s ease-in-out infinite;
+}
+
+#ny-screen .ny-message {
+  margin-top: 18px;
+  font-size: clamp(1rem, 3vw, 1.8rem);
+  color: #fff;
+  letter-spacing: .08em;
+}
+
+#ny-screen .ny-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 5;
+  border: 1px solid #ffffff55;
+  background: #ffffff15;
+  color: white;
+  padding: 10px 18px;
+  border-radius: 30px;
+  cursor: pointer;
+}
+
+#ny-screen .ny-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  width: 100%;
+  background: linear-gradient(
+    90deg, red, yellow, lime,
+    cyan, blue, magenta, red
+  );
+  background-size: 200% 100%;
+  animation: ny-rainbow 3s linear infinite;
+}
+
+#ny-screen .ny-particle {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: var(--spark);
+  box-shadow: 0 0 12px var(--spark);
+  animation: ny-burst 1.5s ease-out forwards;
+}
+
+@keyframes ny-appear {
+  0% {
+    opacity: 0;
+    transform: scale(.45) translateY(35px);
+    filter: blur(12px);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.08);
+    filter: blur(0);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes ny-float {
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes ny-rainbow {
+  to { background-position: 200% 0; }
+}
+
+@keyframes ny-burst {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(
+      var(--dx), var(--dy)
+    ) scale(.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ny-screen .ny-name {
+    animation: none;
+  }
+
+  #ny-screen .ny-crown,
+  #ny-screen .ny-progress,
+  #ny-screen .ny-particle {
+    animation: none;
+  }
+
+  #ny-screen .ny-particle {
+    display: none;
+  }
+}
