@@ -581,4 +581,40 @@ document.body.classList.add("page-loaded"),
 );
 
 console.log("Emtiaz Official — website scripts ready.");
-});
+}); 
+/* Jummah Mubarak — Bangladesh Time */
+(function () {
+  function showJummah() {
+    const day = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Dhaka",
+      weekday: "long"
+    }).format(new Date());
+
+    let banner = document.getElementById("jummahBanner");
+
+    if (day === "Friday") {
+      if (!banner) {
+        banner = document.createElement("div");
+        banner.id = "jummahBanner";
+        banner.textContent = "🕌 Jummah Mubarak ❤️";
+
+        banner.style.cssText = `
+          text-align:center;
+          padding:12px;
+          font-size:22px;
+          font-weight:bold;
+          color:white;
+          background:linear-gradient(90deg,#008f65,#00b894,#008f65);
+          box-shadow:0 4px 15px rgba(0,0,0,.2);
+        `;
+
+        document.body.prepend(banner);
+      }
+    } else if (banner) {
+      banner.remove();
+    }
+  }
+
+  showJummah();
+  setInterval(showJummah, 1000);
+})();
