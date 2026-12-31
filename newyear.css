@@ -167,4 +167,31 @@
   #ny-screen .ny-particle {
     display: none;
   }
+} 
+/* NEW YEAR NAME VISIBILITY FIX */
+
+#ny-screen .ny-name {
+  animation: ny-name-fix 0.8s ease both;
+  opacity: 1;
+}
+
+@keyframes ny-name-fix {
+  from {
+    opacity: 0;
+    transform: scale(0.6) translateY(20px);
+    filter: blur(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ny-screen .ny-name {
+    animation: none;
+    opacity: 1;
+  }
 }
