@@ -1,197 +1,128 @@
-/* EMTIAZ OFFICIAL — NEW YEAR RGB EXPERIENCE */
+/* EMTIAZ OFFICIAL — NEW YEAR EFFECT */
 
 #ny-screen {
   position: fixed;
   inset: 0;
   z-index: 99999;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: radial-gradient(
-    ellipse at center,
-    #182044 0%,
-    #080b20 45%,
-    #02030a 100%
-  );
-  color: white;
-  font-family: system-ui, sans-serif;
-  isolation: isolate;
+  text-align: center;
+  background:
+    radial-gradient(circle at center, #142844, #030711);
+  color: #fff;
+  opacity: 1;
+  transition: opacity 1s ease;
 }
 
-#ny-screen[hidden] {
-  display: none !important;
+#ny-screen.ny-hide {
+  opacity: 0;
+  pointer-events: none;
 }
 
-#ny-screen .ny-content {
+.ny-content {
   position: relative;
   z-index: 2;
-  width: 94%;
-  text-align: center;
+  padding: 24px;
+  animation: ny-appear 1.5s ease forwards;
 }
 
-#ny-screen .ny-label {
-  font-size: clamp(12px, 2vw, 20px);
-  letter-spacing: .3em;
-  color: #d4dcff;
-  margin-bottom: 25px;
+.ny-title {
+  margin: 0;
+  font-size: clamp(2.5rem, 9vw, 7rem);
+  font-weight: 900;
+  line-height: 1.1;
+  background: linear-gradient(
+    90deg,
+    #00d4ff,
+    #a58aff,
+    #ffcf67,
+    #00e6a8
+  );
+  color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
 }
 
-#ny-screen .ny-name {
-  font-size: clamp(3rem, 12vw, 10rem);
-  font-weight: 950;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-  color: var(--ny-color, #00eaff);
-  text-shadow:
-    0 0 15px var(--ny-color),
-    0 0 40px var(--ny-color),
-    0 0 85px var(--ny-color);
-  animation: ny-appear 2.5s ease both;
+.ny-name {
+  margin: 16px 0;
+  font-size: clamp(1.8rem, 6vw, 4rem);
+  font-weight: 800;
+  color: #00d4ff;
+  text-shadow: 0 0 24px rgba(0, 212, 255, .5);
 }
 
-#ny-screen .ny-special {
-  color: #ffd700;
-  font-size: clamp(3.5rem, 14vw, 11rem);
-  text-shadow:
-    0 0 18px #ffcc00,
-    0 0 45px #ff9100,
-    0 0 90px #ff00aa;
+.ny-message {
+  margin: 12px auto;
+  max-width: 600px;
+  font-size: clamp(1rem, 3vw, 1.5rem);
+  color: #eef5ff;
 }
 
-#ny-screen .ny-crown {
-  font-size: clamp(3rem, 8vw, 6rem);
-  margin-bottom: 12px;
-  animation: ny-float 1.5s ease-in-out infinite;
+.ny-year {
+  margin: 15px 0;
+  font-size: clamp(3rem, 12vw, 8rem);
+  font-weight: 900;
+  color: #ffcf67;
+  text-shadow: 0 0 30px rgba(255, 207, 103, .45);
 }
 
-#ny-screen .ny-message {
-  margin-top: 18px;
-  font-size: clamp(1rem, 3vw, 1.8rem);
-  color: #fff;
-  letter-spacing: .08em;
+.ny-particle {
+  position: absolute;
+  top: -20px;
+  width: 8px;
+  height: 14px;
+  border-radius: 3px;
+  pointer-events: none;
+  animation: ny-fall linear forwards;
 }
 
-#ny-screen .ny-close {
+.ny-close {
   position: absolute;
   top: 20px;
   right: 20px;
-  z-index: 5;
-  border: 1px solid #ffffff55;
-  background: #ffffff15;
+  z-index: 3;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .1);
   color: white;
-  padding: 10px 18px;
-  border-radius: 30px;
+  font-size: 24px;
   cursor: pointer;
 }
 
-#ny-screen .ny-progress {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  height: 4px;
-  width: 100%;
-  background: linear-gradient(
-    90deg, red, yellow, lime,
-    cyan, blue, magenta, red
-  );
-  background-size: 200% 100%;
-  animation: ny-rainbow 3s linear infinite;
-}
-
-#ny-screen .ny-particle {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  pointer-events: none;
-  background: var(--spark);
-  box-shadow: 0 0 12px var(--spark);
-  animation: ny-burst 1.5s ease-out forwards;
-}
-
 @keyframes ny-appear {
-  0% {
-    opacity: 0;
-    transform: scale(.45) translateY(35px);
-    filter: blur(12px);
-  }
-  25% {
-    opacity: 1;
-    transform: scale(1.08);
-    filter: blur(0);
-  }
-  75% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.15);
-  }
-}
-
-@keyframes ny-float {
-  50% { transform: translateY(-12px); }
-}
-
-@keyframes ny-rainbow {
-  to { background-position: 200% 0; }
-}
-
-@keyframes ny-burst {
-  from {
-    opacity: 1;
-    transform: translate(0, 0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translate(
-      var(--dx), var(--dy)
-    ) scale(.1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #ny-screen .ny-name {
-    animation: none;
-  }
-
-  #ny-screen .ny-crown,
-  #ny-screen .ny-progress,
-  #ny-screen .ny-particle {
-    animation: none;
-  }
-
-  #ny-screen .ny-particle {
-    display: none;
-  }
-} 
-/* NEW YEAR NAME VISIBILITY FIX */
-
-#ny-screen .ny-name {
-  animation: ny-name-fix 0.8s ease both;
-  opacity: 1;
-}
-
-@keyframes ny-name-fix {
   from {
     opacity: 0;
-    transform: scale(0.6) translateY(20px);
-    filter: blur(8px);
+    transform: scale(.85) translateY(20px);
   }
 
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
-    filter: blur(0);
+  }
+}
+
+@keyframes ny-fall {
+  from {
+    transform: translateY(-20px) rotate(0deg);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateY(110vh) rotate(720deg);
+    opacity: .3;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #ny-screen .ny-name {
+  .ny-particle {
+    display: none;
+  }
+
+  .ny-content {
     animation: none;
-    opacity: 1;
   }
 }
