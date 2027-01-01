@@ -1,5 +1,17 @@
-(() => {
-  "use strict";
+"use strict";
+
+/* =========================================
+   EMTIAZ OFFICIAL
+   NEW YEAR ENGINE
+========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  const BD_OFFSET = 6 * 60 * 60 * 1000;
+
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
 
   const names = [
     "Abbu",
@@ -14,195 +26,561 @@
     "SumaiyaE"
   ];
 
-  const dhakaDate = () => {
-    const parts = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Asia/Dhaka",
-      month: "numeric",
-      day: "numeric",
-      hour: "numeric",
-      minute: "numeric",
-      hourCycle: "h23"
-    }).formatToParts(new Date());
+  const duration = 1800;
 
-    return Object.fromEntries(
-      parts.map(p => [p.type, p.value])
+  let screen = null;
+  let canvas = null;
+  let ctx = null;
+
+  let timer = null;
+  let animationId = null;
+  let replayButton = null;
+
+  let particles = [];
+  let lastBurst = 0;
+  let active = false;
+  let previousFocus = null;
+  let currentYear = null;
+
+  const colors = [
+    "#ff3864",
+    "#ffbf47",
+    "#7dff73",
+    "#00e5ff",
+    "#7885ff",
+    "#e34bff",
+    "#ffffff"
+  ];
+
+  /* =======================================
+     BANGLADESH DATE
+  ======================================= */
+
+  function getBDDate() {
+
+    return new Date(
+      Date.now() + BD_OFFSET
     );
-  };
 
-  const preview =
-    new URLSearchParams(location.search)
-      .get("newyear") === "preview";
+  }
 
-  const d = dhakaDate();
+  function isNewYearWindow() {
 
-  const isNewYear =
-    Number(d.month) === 1 &&
-    Number(d.day) === 1 &&
-    Number(d.hour) === 0 &&
-    Number(d.minute) < 5;
+    const date = getBDDate();
 
-  if (!preview && !isNewYear) return;
+    return (
+      date.getUTCMonth() === 0 &&
+      date.getUTCDate() === 1
+    );
 
-  function startNewYear() {
-    if (document.getElementById("ny-celebration")) return;
+  }
 
-    const overlay = document.createElement("div");
-    overlay.id = "ny-celebration";
+  function getYear() {
 
-    Object.assign(overlay.style, {
-      position: "fixed",
-      inset: "0",
-      zIndex: "999999",
-      background: "#05091b",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      flexDirection: "column",
-      color: "#fff",
-      textAlign: "center",
-      overflow: "hidden",
-      fontFamily: "Arial, sans-serif"
-    });
+    return getBDDate().getUTCFullYear();
 
-    const canvas = document.createElement("canvas");
-    Object.assign(canvas.style, {
-      position: "absolute",
-      inset: "0",
-      width: "100%",
-      height: "100%",
-      pointerEvents: "none"
-    });
+  }
 
-    overlay.appendChild(canvas);
+  function getStorageKey() {
 
-    const label = document.createElement("div");
-    Object.assign(label.style, {
-      position: "relative",
-      zIndex: "2",
-      fontSize: "clamp(38px, 9vw, 100px)",
-      fontWeight: "bold",
-      textShadow: "0 0 25px #ffbf00",
-      padding: "20px"
-    });
+    return "emtiaz-newyear-seen-" + getYear();
 
-    overlay.appendChild(label);
+  }
 
-    const close = document.createElement("button");
-    close.textContent = "✕";
-    close.setAttribute("aria-label", "Close celebration");
+  function hasSeen() {
 
-    Object.assign(close.style, {
-      position: "absolute",
-      top: "20px",
-      right: "20px",
-      zIndex: "3",
-      background: "#222",
-      color: "#fff",
-      border: "1px solid #fff",
-      borderRadius: "50%",
-      width: "44px",
-      height: "44px",
-      cursor: "pointer"
-    });
+    try {
 
-    overlay.appendChild(close);
-    document.body.appendChild(overlay);
+      return localStorage.getItem(
+        getStorageKey()
+      ) === "yes";
 
-    const ctx = canvas.getContext("2d");
-    let particles = [];
-    let frame;
-    let timer;
-    let burstTimer;
-    let index = 0;
+    } catch {
 
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      return false;
+
     }
 
-    resize();
-    window.addEventListener("resize", resize);
+  }
 
-    function burst() {
-      const x = Math.random() * canvas.width;
-      const y = Math.random() * canvas.height * 0.6;
-      const hue = Math.random() * 360;
+  function markSeen() {
 
-      for (let i = 0; i < 55; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 1 + Math.random() * 4;
+    try {
 
-        particles.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: 1,
-          hue
-        });
-      }
+      localStorage.setItem(
+        getStorageKey(),
+        "yes"
+      );
+
+    } catch {
+
+      // Storage is optional.
+
     }
 
-    function draw() {
-      if (!ctx) return;
+  }
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+  /* =======================================
+     CREATE CELEBRATION SCREEN
+  ======================================= */
 
-      particles = particles.filter(p => p.life > 0);
+  function createScreen() {
 
-      particles.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.025;
-        p.life -= 0.015;
+    if (screen) return;
 
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
-        ctx.fillStyle =
-          `hsla(${p.hue},100%,65%,${p.life})`;
-        ctx.fill();
+    screen = document.createElement("section");
+
+    screen.id = "ny-screen";
+    screen.hidden = true;
+
+    screen.setAttribute("role", "dialog");
+    screen.setAttribute("aria-modal", "true");
+    screen.setAttribute("aria-label", "New Year celebration");
+
+    screen.innerHTML = `
+      <canvas id="ny-fireworks"
+              aria-hidden="true"></canvas>
+
+      <button class="ny-close"
+              type="button"
+              id="nyClose">
+        Skip ✕
+      </button>
+
+      <div class="ny-content">
+
+        <div class="ny-badge">
+          EMTIAZ OFFICIAL
+        </div>
+
+        <h1 class="ny-heading">
+          Happy New Year
+          <span class="ny-year ny-rgb"
+                id="nyYear"></span>
+        </h1>
+
+        <div class="ny-name ny-rgb"
+             id="nyName"
+             aria-live="polite"></div>
+
+        <p class="ny-message"
+           id="nyMessage"></p>
+
+        <div class="ny-progress"
+             aria-hidden="true">
+          <span id="nyProgress"></span>
+        </div>
+
+      </div>
+    `;
+
+    document.body.appendChild(screen);
+
+    canvas = document.getElementById("ny-fireworks");
+    ctx = canvas.getContext("2d");
+
+    document.getElementById("nyClose")
+      .addEventListener("click", closeCelebration);
+
+    window.addEventListener("resize", resizeCanvas);
+
+  }
+
+  /* =======================================
+     CANVAS SIZE
+  ======================================= */
+
+  function resizeCanvas() {
+
+    if (!canvas || !ctx) return;
+
+    const ratio = Math.min(
+      window.devicePixelRatio || 1,
+      1.5
+    );
+
+    canvas.width = Math.floor(
+      window.innerWidth * ratio
+    );
+
+    canvas.height = Math.floor(
+      window.innerHeight * ratio
+    );
+
+    ctx.setTransform(
+      ratio, 0, 0, ratio, 0, 0
+    );
+
+  }
+
+  /* =======================================
+     FIREWORKS
+  ======================================= */
+
+  function burst() {
+
+    if (reducedMotion || !ctx) return;
+
+    const x = window.innerWidth *
+      (0.12 + Math.random() * 0.76);
+
+    const y = window.innerHeight *
+      (0.12 + Math.random() * 0.42);
+
+    const color = colors[
+      Math.floor(Math.random() * colors.length)
+    ];
+
+    const count = window.innerWidth < 600 ? 45 : 75;
+
+    for (let i = 0; i < count; i++) {
+
+      const angle = (Math.PI * 2 * i) / count;
+      const speed = 1.5 + Math.random() * 4;
+
+      particles.push({
+        x: x,
+        y: y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 1,
+        decay: 0.012 + Math.random() * 0.012,
+        color: color,
+        size: 1.5 + Math.random() * 2
       });
 
-      frame = requestAnimationFrame(draw);
     }
 
-    function showName() {
-      if (index < names.length) {
-        label.textContent = names[index];
+    if (particles.length > 600) {
+      particles.splice(0, particles.length - 600);
+    }
 
-        if (names[index] === "SumaiyaE") {
-          label.style.color = "#ff69b4";
-          label.style.textShadow = "0 0 30px #ff1493";
-        } else {
-          label.style.color = "#ffd700";
-        }
+  }
 
-        burst();
-        index++;
-        timer = setTimeout(showName, 1700);
-      } else {
-        label.textContent = "🎉 Happy New Year! 🎉";
-        label.style.color = "#ffd700";
-        timer = setTimeout(stop, 10000);
+  function drawFireworks(time) {
+
+    if (!active || !ctx) return;
+
+    ctx.clearRect(
+      0, 0,
+      window.innerWidth,
+      window.innerHeight
+    );
+
+    if (time - lastBurst > 650) {
+
+      burst();
+      lastBurst = time;
+
+    }
+
+    particles = particles.filter(
+      (particle) => particle.life > 0
+    );
+
+    particles.forEach((p) => {
+
+      p.x += p.vx;
+      p.y += p.vy;
+
+      p.vy += 0.035;
+      p.vx *= 0.99;
+      p.life -= p.decay;
+
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+
+      ctx.beginPath();
+      ctx.arc(
+        p.x,
+        p.y,
+        p.size,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+
+    });
+
+    ctx.globalAlpha = 1;
+
+    animationId = requestAnimationFrame(
+      drawFireworks
+    );
+
+  }
+
+  /* =======================================
+     NAME SEQUENCE
+  ======================================= */
+
+  function showName(index) {
+
+    if (!active) return;
+
+    if (
+      !isNewYearWindow() ||
+      getYear() !== currentYear
+    ) {
+
+      closeCelebration();
+      return;
+
+    }
+
+    const nameElement = document.getElementById(
+      "nyName"
+    );
+
+    const messageElement = document.getElementById(
+      "nyMessage"
+    );
+
+    const progress = document.getElementById(
+      "nyProgress"
+    );
+
+    if (index >= names.length) {
+
+      nameElement.textContent = "Everyone ❤️";
+
+      messageElement.textContent =
+        "Wishing you happiness, peace and success " +
+        "throughout the new year.";
+
+      progress.style.width = "100%";
+
+      burst();
+
+      timer = setTimeout(closeCelebration, 2800);
+
+      return;
+
+    }
+
+    const name = names[index];
+
+    nameElement.className = "ny-name ny-rgb";
+
+    nameElement.textContent = name;
+
+    // Restart name entrance animation.
+    void nameElement.offsetWidth;
+
+    if (name === "SumaiyaE") {
+
+      nameElement.classList.add("ny-special");
+
+      messageElement.textContent =
+        "A special New Year wish for SumaiyaE! ✨";
+
+    } else {
+
+      messageElement.textContent =
+        "Happy New Year, " + name + "!";
+
+    }
+
+    progress.style.width =
+      ((index + 1) / names.length * 100) + "%";
+
+    burst();
+
+    timer = setTimeout(() => {
+      showName(index + 1);
+    }, duration);
+
+  }
+
+  /* =======================================
+     START CELEBRATION
+  ======================================= */
+
+  function startCelebration() {
+
+    if (active || !isNewYearWindow()) return;
+
+    createScreen();
+
+    active = true;
+    currentYear = getYear();
+
+    previousFocus = document.activeElement;
+
+    particles = [];
+    lastBurst = 0;
+
+    document.getElementById("nyYear")
+      .textContent = currentYear;
+
+    document.getElementById("nyName")
+      .textContent = "Welcome";
+
+    document.getElementById("nyMessage")
+      .textContent = "A new year begins!";
+
+    document.getElementById("nyProgress")
+      .style.width = "0%";
+
+    screen.hidden = false;
+
+    document.body.classList.add("ny-open");
+
+    resizeCanvas();
+
+    document.getElementById("nyClose").focus();
+
+    markSeen();
+
+    if (!reducedMotion && ctx) {
+
+      animationId = requestAnimationFrame(
+        drawFireworks
+      );
+
+    }
+
+    timer = setTimeout(() => {
+      showName(0);
+    }, 1200);
+
+  }
+
+  /* =======================================
+     CLOSE CELEBRATION
+  ======================================= */
+
+  function closeCelebration() {
+
+    active = false;
+
+    clearTimeout(timer);
+
+    if (animationId !== null) {
+
+      cancelAnimationFrame(animationId);
+      animationId = null;
+
+    }
+
+    particles = [];
+
+    if (screen) {
+      screen.hidden = true;
+    }
+
+    document.body.classList.remove("ny-open");
+
+    if (ctx && canvas) {
+
+      ctx.clearRect(
+        0, 0,
+        canvas.width,
+        canvas.height
+      );
+
+    }
+
+    previousFocus?.focus();
+
+  }
+
+  /* =======================================
+     REPLAY BUTTON
+  ======================================= */
+
+  function createReplayButton() {
+
+    if (replayButton) return;
+
+    replayButton = document.createElement("button");
+
+    replayButton.type = "button";
+    replayButton.className = "ny-replay";
+    replayButton.textContent = "🎆 New Year";
+
+    replayButton.addEventListener(
+      "click",
+      startCelebration
+    );
+
+    document.body.appendChild(replayButton);
+
+  }
+
+  /* =======================================
+     DAILY ACTIVATION
+  ======================================= */
+
+  function checkNewYear() {
+
+    const enabled = isNewYearWindow();
+
+    if (enabled) {
+
+      createReplayButton();
+
+      replayButton.hidden = false;
+
+      if (!hasSeen() && !active) {
+        startCelebration();
       }
+
+    } else {
+
+      if (active) {
+        closeCelebration();
+      }
+
+      if (replayButton) {
+        replayButton.hidden = true;
+      }
+
     }
 
-    function stop() {
-      clearTimeout(timer);
-      clearInterval(burstTimer);
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", resize);
-      overlay.remove();
+  }
+
+  /* =======================================
+     KEYBOARD ACCESSIBILITY
+  ======================================= */
+
+  document.addEventListener("keydown", (event) => {
+
+    if (!active) return;
+
+    if (event.key === "Escape") {
+
+      closeCelebration();
+
     }
 
-    close.addEventListener("click", stop);
-    burstTimer = setInterval(burst, 650);
-    draw();
-    showName();
-  }
+    if (event.key === "Tab") {
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", startNewYear);
-  } else {
-    startNewYear();
-  }
-})();
+      event.preventDefault();
+
+      document.getElementById("nyClose")?.focus();
+
+    }
+
+  });
+
+  /* =======================================
+     INITIALIZE
+  ======================================= */
+
+  checkNewYear();
+
+  setInterval(checkNewYear, 10000);
+
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+
+      if (!document.hidden) {
+        checkNewYear();
+      }
+
+    }
+  );
+
+});
