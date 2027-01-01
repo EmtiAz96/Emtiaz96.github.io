@@ -813,3 +813,21 @@ document.addEventListener("DOMContentLoaded", () => {
   handleScroll();
 
 });
+function updateJummaGreeting() {
+    const greeting = document.getElementById(
+        "jumma-greeting"
+    );
+
+    if (!greeting) return;
+
+    const day = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Dhaka",
+        weekday: "long"
+    }).format(new Date());
+
+    greeting.hidden = day !== "Friday";
+}
+
+updateJummaGreeting();
+
+setInterval(updateJummaGreeting, 1000);
