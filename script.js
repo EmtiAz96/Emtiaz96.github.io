@@ -1,88 +1,46 @@
-/* EMTIAZ OFFICIAL — COMPLETE SCRIPT.JS */
 "use strict";
+
+/* =========================================
+   EMTIAZ OFFICIAL
+   PREMIUM DIGITAL EXPERIENCE
+   Main JavaScript
+========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
 
-  const $ = (selector, root = document) =>
-    root.querySelector(selector);
+  const $ = (id) => document.getElementById(id);
 
-  const $$ = (selector, root = document) =>
-    [...root.querySelectorAll(selector)];
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
 
-  /* Footer year */
+  /* =======================================
+     SAFE LOCAL STORAGE
+  ======================================= */
 
-  const currentYear = $("#currentYear");
-
-  if (currentYear) {
-    currentYear.textContent = String(
-      new Date().getFullYear()
-    );
+  function readStorage(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
   }
 
-  /* Mobile navigation */
-
-  const menuToggle = $("#menuToggle");
-  const navMenu = $("#navMenu");
-
-  const closeMenu = () => {
-    if (!menuToggle || !navMenu) return;
-
-    navMenu.classList.remove("active");
-
-    menuToggle.setAttribute("aria-expanded", "false");
-
-    menuToggle.setAttribute(
-      "aria-label",
-      "Open navigation menu"
-    );
-  };
-
-  if (menuToggle && navMenu) {
-
-    menuToggle.addEventListener("click", () => {
-
-      const opened = navMenu.classList.toggle("active");
-
-      menuToggle.setAttribute(
-        "aria-expanded",
-        String(opened)
-      );
-
-      menuToggle.setAttribute(
-        "aria-label",
-        opened
-          ? "Close navigation menu"
-          : "Open navigation menu"
-      );
-
-    });
-
-    $$("a", navMenu).forEach(link => {
-      link.addEventListener("click", closeMenu);
-    });
-
-    document.addEventListener("click", event => {
-
-      if (
-        !navMenu.contains(event.target) &&
-        !menuToggle.contains(event.target)
-      ) {
-        closeMenu();
-      }
-
-    });
-
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape") closeMenu();
-    });
-
+  function writeStorage(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Website still works without storage.
+    }
   }
 
-  /* Theme toggle */
+  /* =======================================
+     DARK / LIGHT THEME
+  ======================================= */
 
-  const themeToggle = $("#themeToggle");
+  const themeToggle = $("themeToggle");
 
-  const applyTheme = theme => {
+  function setTheme(theme) {
 
     const light = theme === "light";
 
@@ -105,465 +63,743 @@ document.addEventListener("DOMContentLoaded", () => {
       themeToggle.title = light
         ? "Dark mode"
         : "Light mode";
-
     }
 
-  };
+    const themeMeta = document.querySelector(
+      'meta[name="theme-color"]'
+    );
 
-  let savedTheme = "dark";
+    if (themeMeta) {
+      themeMeta.content = light
+        ? "#f3f6fc"
+        : "#050914";
+    }
 
-  try {
-    savedTheme =
-      localStorage.getItem("emtiaz-theme") || "dark";
-  } catch (_) {}
+    writeStorage(
+      "emtiaz-theme",
+      light ? "light" : "dark"
+    );
+  }
 
-  applyTheme(savedTheme);
+  setTheme(
+    readStorage("emtiaz-theme") === "light"
+      ? "light"
+      : "dark"
+  );
 
   themeToggle?.addEventListener("click", () => {
 
-    const next = document.body.classList.contains(
-      "light-theme"
-    ) ? "dark" : "light";
-
-    applyTheme(next);
-
-    try {
-      localStorage.setItem("emtiaz-theme", next);
-    } catch (_) {}
+    setTheme(
+      document.body.classList.contains("light-theme")
+        ? "dark"
+        : "light"
+    );
 
   });
 
-  /* Typing animation */
+  /* =======================================
+     MOBILE NAVIGATION
+  ======================================= */
 
-  const typingElement = $("#typingText");
+  const menuToggle = $("menuToggle");
+  const navMenu = $("navMenu");
 
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
+  function closeMenu() {
 
-  if (typingElement) {
+    navMenu?.classList.remove("active");
 
-    const words = [
-      "Programmer",
-      "Web Developer",
-      "Digital Creator",
-      "Freelancer",
-      "Technology Learner"
-    ];
+    menuToggle?.setAttribute(
+      "aria-expanded",
+      "false"
+    );
 
-    if (reducedMotion) {
+    menuToggle?.setAttribute(
+      "aria-label",
+      "Open navigation menu"
+    );
+  }
 
-      typingElement.textContent = words[0];
+  menuToggle?.addEventListener("click", () => {
 
-    } else {
+    if (!navMenu) return;
 
-      let wordIndex = 0;
-      let charIndex = 0;
-      let deleting = false;
+    const open = navMenu.classList.toggle("active");
 
-      const type = () => {
+    menuToggle.setAttribute(
+      "aria-expanded",
+      String(open)
+    );
 
-        const word = words[wordIndex];
+    menuToggle.setAttribute(
+      "aria-label",
+      open ? "Close navigation menu" : "Open navigation menu"
+    );
 
-        charIndex += deleting ? -1 : 1;
+  });
 
-        typingElement.textContent =
-          word.slice(0, charIndex);
+  navMenu?.querySelectorAll("a").forEach((link) => {
 
-        let delay = deleting ? 48 : 85;
+    link.addEventListener("click", () => {
 
-        if (!deleting && charIndex >= word.length) {
+      closeMenu();
 
-          deleting = true;
-          delay = 1250;
+      if (link.getAttribute("href")?.startsWith("#")) {
 
-        } else if (deleting && charIndex <= 0) {
+        navMenu.querySelectorAll("a").forEach((item) => {
+          item.classList.remove("active");
+        });
+
+        link.classList.add("active");
+      }
+
+    });
+
+  });
+
+  document.addEventListener("click", (event) => {
+
+    if (!event.target.closest(".navbar")) {
+      closeMenu();
+    }
+
+  });
+
+  document.addEventListener("keydown", (event) => {
+
+    if (event.key === "Escape") {
+      closeMenu();
+    }
+
+  });
+
+  window.addEventListener("resize", () => {
+
+    if (window.innerWidth > 1100) {
+      closeMenu();
+    }
+
+  });
+
+  /* =======================================
+     ACTIVE NAVIGATION LINK
+  ======================================= */
+
+  const sections = document.querySelectorAll(
+    "main section[id]"
+  );
+
+  const navLinks = document.querySelectorAll(
+    '.nav-menu a[href^="#"]'
+  );
+
+  function updateActiveSection() {
+
+    let current = "home";
+
+    const position = window.scrollY + 150;
+
+    sections.forEach((section) => {
+
+      if (section.offsetTop <= position) {
+        current = section.id;
+      }
+
+    });
+
+    navLinks.forEach((link) => {
+
+      link.classList.toggle(
+        "active",
+        link.getAttribute("href") === "#" + current
+      );
+
+    });
+
+  }
+
+  /* =======================================
+     TYPING ANIMATION
+  ======================================= */
+
+  const typingText = $("typingText");
+
+  const roles = [
+    "Programmer",
+    "Web Developer",
+    "Digital Creator",
+    "Cybersecurity Learner",
+    "AI Enthusiast",
+    "Software Developer"
+  ];
+
+  if (typingText && !reducedMotion) {
+
+    let roleIndex = 0;
+    let charIndex = roles[0].length;
+    let deleting = true;
+
+    typingText.textContent = roles[0];
+
+    function typeRole() {
+
+      const current = roles[roleIndex];
+
+      if (deleting) {
+
+        charIndex--;
+
+        typingText.textContent = current.slice(
+          0,
+          Math.max(0, charIndex)
+        );
+
+        if (charIndex <= 0) {
 
           deleting = false;
+          roleIndex = (roleIndex + 1) % roles.length;
 
-          wordIndex =
-            (wordIndex + 1) % words.length;
+          setTimeout(typeRole, 350);
 
-          delay = 320;
+        } else {
+
+          setTimeout(typeRole, 45);
 
         }
 
-        window.setTimeout(type, delay);
+      } else {
 
-      };
+        charIndex++;
 
-      type();
+        typingText.textContent = current.slice(
+          0,
+          charIndex
+        );
 
-    }
+        if (charIndex >= current.length) {
 
-  }
+          deleting = true;
+          setTimeout(typeRole, 2200);
 
-  /* Reveal elements */
+        } else {
 
-  const revealElements = $$(".scroll-reveal");
+          setTimeout(typeRole, 85);
 
-  if ("IntersectionObserver" in window && !reducedMotion) {
+        }
 
-    const revealObserver = new IntersectionObserver(
-      (entries, observer) => {
-
-        entries.forEach(entry => {
-
-          if (entry.isIntersecting) {
-
-            entry.target.classList.add("visible");
-
-            observer.unobserve(entry.target);
-
-          }
-
-        });
-
-      },
-      { threshold: 0.12 }
-    );
-
-    revealElements.forEach(element => {
-      revealObserver.observe(element);
-    });
-
-  } else {
-
-    revealElements.forEach(element => {
-      element.classList.add("visible");
-    });
-
-  }
-
-  /* Stat count-up */
-
-  const statNumbers = $$(".stat-number");
-
-  const animateCounter = element => {
-
-    if (element.dataset.animated === "true") return;
-
-    element.dataset.animated = "true";
-
-    const target = Number(element.dataset.target);
-
-    if (!Number.isFinite(target)) return;
-
-    if (reducedMotion) {
-
-      element.textContent = target.toLocaleString();
-
-      return;
-
-    }
-
-    const start = performance.now();
-    const duration = 1400;
-
-    const tick = now => {
-
-      const progress = Math.min(
-        (now - start) / duration,
-        1
-      );
-
-      const eased = 1 - Math.pow(1 - progress, 3);
-
-      element.textContent = Math.floor(
-        target * eased
-      ).toLocaleString();
-
-      if (progress < 1) {
-        requestAnimationFrame(tick);
       }
 
-    };
+    }
 
-    requestAnimationFrame(tick);
-
-  };
-
-  if ("IntersectionObserver" in window) {
-
-    const statsObserver = new IntersectionObserver(
-      (entries, observer) => {
-
-        entries.forEach(entry => {
-
-          if (entry.isIntersecting) {
-
-            animateCounter(entry.target);
-
-            observer.unobserve(entry.target);
-
-          }
-
-        });
-
-      },
-      { threshold: 0.4 }
-    );
-
-    statNumbers.forEach(element => {
-      statsObserver.observe(element);
-    });
-
-  } else {
-
-    statNumbers.forEach(animateCounter);
+    setTimeout(typeRole, 2200);
 
   }
 
-  /* Accurate Bangladesh-time age counter */
+  /* =======================================
+     LIVE AGE COUNTER
+     Birth: 16 August 2006
+     Bangladesh time: UTC +06:00
+  ======================================= */
 
-  const ageNodes = {
-    years: $("#ageYears"),
-    days: $("#ageDays"),
-    hours: $("#ageHours"),
-    minutes: $("#ageMinutes"),
-    seconds: $("#ageSeconds")
-  };
-
-  const birthTimestamp = new Date(
+  const birthDate = new Date(
     "2006-08-16T00:00:00+06:00"
-  ).getTime();
-
-  const dhakaFormatter = new Intl.DateTimeFormat(
-    "en-US",
-    {
-      timeZone: "Asia/Dhaka",
-      year: "numeric",
-      month: "numeric",
-      day: "numeric"
-    }
   );
 
-  const dhakaParts = date => {
+  const numberFormat = new Intl.NumberFormat("en-US");
 
-    const result = {};
-
-    dhakaFormatter.formatToParts(date).forEach(part => {
-
-      if (part.type !== "literal") {
-        result[part.type] = Number(part.value);
-      }
-
-    });
-
-    return result;
-
-  };
-
-  const updateAgeCounter = () => {
+  function updateAge() {
 
     const now = new Date();
 
     const elapsed = Math.max(
       0,
-      now.getTime() - birthTimestamp
+      now.getTime() - birthDate.getTime()
     );
 
-    const totalSeconds = Math.floor(elapsed / 1000);
+    const seconds = Math.floor(elapsed / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
 
-    const parts = dhakaParts(now);
+    // Shift to Bangladesh time for calendar age.
+    const bdNow = new Date(
+      now.getTime() + 6 * 60 * 60 * 1000
+    );
 
-    let years = parts.year - 2006;
+    let years = bdNow.getUTCFullYear() - 2006;
 
-    if (
-      parts.month < 8 ||
-      (parts.month === 8 && parts.day < 16)
-    ) {
+    const month = bdNow.getUTCMonth();
+    const day = bdNow.getUTCDate();
+
+    if (month < 7 || (month === 7 && day < 16)) {
       years--;
     }
 
     const values = {
-
-      years: Math.max(0, years),
-
-      days: Math.floor(totalSeconds / 86400),
-
-      hours: Math.floor(totalSeconds / 3600),
-
-      minutes: Math.floor(totalSeconds / 60),
-
-      seconds: totalSeconds
-
+      ageYears: Math.max(0, years),
+      ageDays: days,
+      ageHours: hours,
+      ageMinutes: minutes,
+      ageSeconds: seconds
     };
 
-    Object.entries(ageNodes).forEach(([key, node]) => {
+    Object.entries(values).forEach(([id, value]) => {
 
-      if (node) {
-        node.textContent = values[key].toLocaleString();
+      const element = $(id);
+
+      if (element) {
+        element.textContent = numberFormat.format(value);
       }
-
-    });
-
-  };
-
-  if (Object.values(ageNodes).some(Boolean)) {
-
-    updateAgeCounter();
-
-    window.setInterval(updateAgeCounter, 1000);
-
-    document.addEventListener("visibilitychange", () => {
-
-      if (!document.hidden) updateAgeCounter();
 
     });
 
   }
 
-  /* Project details modal */
+  updateAge();
+  setInterval(updateAge, 1000);
 
-  const projectModal = $("#projectModal");
+  /* =======================================
+     BANGLADESH CURRENT YEAR
+  ======================================= */
 
-  const modalTitle = $("#projectModalTitle");
+  function updateYear() {
 
-  const modalDescription = $("#projectModalDescription");
+    const year = $("currentYear");
 
-  const modalClose = $("#projectModalClose");
+    if (year) {
 
-  const modalDone = $("#modalDone");
+      year.textContent = new Intl.DateTimeFormat(
+        "en-GB",
+        {
+          timeZone: "Asia/Dhaka",
+          year: "numeric"
+        }
+      ).format(new Date());
+
+    }
+
+  }
+
+  updateYear();
+  setInterval(updateYear, 60000);
+
+  /* =======================================
+     WELCOME VOICE
+     User interaction required by browsers.
+  ======================================= */
+
+  const voiceButton = $("welcomeVoiceBtn");
+  const voiceStatus = $("voiceStatus");
+
+  const welcomeMessage =
+    "Assalamu Alaikum. Welcome to Emtiaz Official. " +
+    "This is my personal digital space. " +
+    "Explore my projects, skills, family, " +
+    "and creative journey. Thank you for visiting.";
+
+  function speakWelcome() {
+
+    if (!("speechSynthesis" in window)) {
+
+      if (voiceStatus) {
+        voiceStatus.textContent =
+          "Voice is not supported in this browser.";
+      }
+
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(
+      welcomeMessage
+    );
+
+    speech.lang = "en-US";
+    speech.rate = 0.9;
+    speech.pitch = 1;
+    speech.volume = 1;
+
+    const voices = window.speechSynthesis.getVoices();
+
+    const englishVoice = voices.find(
+      (voice) => voice.lang === "en-US"
+    );
+
+    if (englishVoice) {
+      speech.voice = englishVoice;
+    }
+
+    speech.onstart = () => {
+
+      if (voiceStatus) {
+        voiceStatus.textContent =
+          "Playing welcome message...";
+      }
+
+      if (voiceButton) {
+        voiceButton.textContent = "⏹ Stop voice";
+      }
+
+    };
+
+    function resetVoice() {
+
+      if (voiceButton) {
+        voiceButton.textContent =
+          "🔊 Hear the welcome message";
+      }
+
+      if (voiceStatus) {
+        voiceStatus.textContent =
+          "You can play the welcome message here.";
+      }
+
+    }
+
+    speech.onend = resetVoice;
+
+    speech.onerror = () => {
+
+      resetVoice();
+
+      if (voiceStatus) {
+        voiceStatus.textContent =
+          "Voice could not play. Check browser speech settings.";
+      }
+
+    };
+
+    window.speechSynthesis.speak(speech);
+
+  }
+
+  voiceButton?.addEventListener("click", () => {
+
+    if (!("speechSynthesis" in window)) {
+      speakWelcome();
+      return;
+    }
+
+    if (window.speechSynthesis.speaking) {
+
+      window.speechSynthesis.cancel();
+
+      voiceButton.textContent =
+        "🔊 Hear the welcome message";
+
+      if (voiceStatus) {
+        voiceStatus.textContent = "Voice stopped.";
+      }
+
+    } else {
+
+      speakWelcome();
+
+    }
+
+  });
+
+  /* =======================================
+     PROJECT DETAILS MODAL
+  ======================================= */
+
+  const modal = $("projectModal");
+  const modalTitle = $("projectModalTitle");
+  const modalDescription = $("projectModalDescription");
+  const modalClose = $("projectModalClose");
+  const modalDone = $("modalDone");
 
   let previousFocus = null;
 
-  const closeProjectModal = () => {
+  function openModal(button) {
 
-    if (!projectModal) return;
+    if (!modal) return;
 
-    projectModal.classList.remove("active");
+    previousFocus = button;
 
-    projectModal.setAttribute("aria-hidden", "true");
+    if (modalTitle) {
+      modalTitle.textContent =
+        button.dataset.title || "Project Details";
+    }
 
-    document.body.style.overflow = "";
+    if (modalDescription) {
+      modalDescription.textContent =
+        button.dataset.description || "";
+    }
+
+    modal.classList.add("active");
+    modal.setAttribute("aria-hidden", "false");
+
+    document.body.classList.add("modal-open");
+
+    modalClose?.focus();
+  }
+
+  function closeModal() {
+
+    if (!modal) return;
+
+    modal.classList.remove("active");
+    modal.setAttribute("aria-hidden", "true");
+
+    document.body.classList.remove("modal-open");
 
     previousFocus?.focus();
+  }
 
-  };
-
-  $$(".project-details-btn").forEach(button => {
+  document.querySelectorAll(
+    ".project-details-btn"
+  ).forEach((button) => {
 
     button.addEventListener("click", () => {
-
-      if (!projectModal) return;
-
-      previousFocus = button;
-
-      if (modalTitle) {
-
-        modalTitle.textContent =
-          button.dataset.title || "Project Details";
-
-      }
-
-      if (modalDescription) {
-
-        modalDescription.textContent =
-          button.dataset.description ||
-          "More information will be available soon.";
-
-      }
-
-      projectModal.classList.add("active");
-
-      projectModal.setAttribute("aria-hidden", "false");
-
-      document.body.style.overflow = "hidden";
-
-      modalClose?.focus();
-
+      openModal(button);
     });
 
   });
 
-  modalClose?.addEventListener("click", closeProjectModal);
+  modalClose?.addEventListener("click", closeModal);
+  modalDone?.addEventListener("click", closeModal);
 
-  modalDone?.addEventListener("click", closeProjectModal);
+  modal?.addEventListener("click", (event) => {
 
-  projectModal?.addEventListener("click", event => {
-
-    if (event.target === projectModal) {
-      closeProjectModal();
+    if (event.target === modal) {
+      closeModal();
     }
 
   });
 
-  document.addEventListener("keydown", event => {
+  document.addEventListener("keydown", (event) => {
 
-    if (
-      event.key === "Escape" &&
-      projectModal?.classList.contains("active")
-    ) {
-      closeProjectModal();
+    if (!modal?.classList.contains("active")) return;
+
+    if (event.key === "Escape") {
+      closeModal();
+    }
+
+    if (event.key === "Tab") {
+
+      const focusable = modal.querySelectorAll(
+        "button, a[href], input, textarea"
+      );
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+
+        event.preventDefault();
+        last?.focus();
+
+      } else if (
+        !event.shiftKey &&
+        document.activeElement === last
+      ) {
+
+        event.preventDefault();
+        first?.focus();
+
+      }
+
     }
 
   });
 
-  /* Contact form */
+  /* =======================================
+     CONTACT FORM
+     Opens email application.
+  ======================================= */
 
-  const contactForm = $("#contactForm");
+  const contactForm = $("contactForm");
 
-  const formMessage = $("#formMessage");
-
-  contactForm?.addEventListener("submit", event => {
+  contactForm?.addEventListener("submit", (event) => {
 
     event.preventDefault();
 
-    const name = $("#contactName")?.value.trim() || "";
+    const name = $("contactName")?.value.trim() || "";
+    const email = $("contactEmail")?.value.trim() || "";
+    const message = $("contactMessage")?.value.trim() || "";
 
-    const email = $("#contactEmail")?.value.trim() || "";
-
-    const message = $("#contactMessage")?.value.trim() || "";
+    const status = $("formMessage");
 
     if (!name || !email || !message) {
 
-      if (formMessage) {
-        formMessage.textContent = "Please complete all fields.";
+      if (status) {
+        status.textContent = "Please complete all fields.";
       }
 
       return;
-
     }
 
     const subject = encodeURIComponent(
-      `Website message from ${name}`
+      "Portfolio message from " + name
     );
 
     const body = encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
+      "Name: " + name + "\n" +
+      "Email: " + email + "\n\n" +
+      "Message:\n" + message
     );
 
-    if (formMessage) {
-
-      formMessage.textContent =
-        "Opening your email app. Please review and send the prepared message.";
-
+    if (status) {
+      status.textContent =
+        "Opening your email app. Please send the message there.";
     }
 
     window.location.href =
-      `mailto:mdemtiaz36900@gmail.com?subject=${subject}&body=${body}`;
+      "mailto:mdemtiaz36900@gmail.com" +
+      "?subject=" + subject +
+      "&body=" + body;
 
   });
 
-  /* Back-to-top button */
+  /* =======================================
+     SCROLL REVEAL
+  ======================================= */
 
-  const backToTop = $("#backToTop");
+  const revealElements = document.querySelectorAll(
+    ".scroll-reveal"
+  );
 
-  const updateBackToTop = () => {
+  if (
+    "IntersectionObserver" in window &&
+    !reducedMotion
+  ) {
+
+    const observer = new IntersectionObserver(
+      (entries, observerInstance) => {
+
+        entries.forEach((entry) => {
+
+          if (entry.isIntersecting) {
+
+            entry.target.classList.add("visible");
+            observerInstance.unobserve(entry.target);
+
+          }
+
+        });
+
+      },
+      {
+        threshold: 0.08
+      }
+    );
+
+    document.body.classList.add("reveal-ready");
+
+    revealElements.forEach((element) => {
+      observer.observe(element);
+    });
+
+  } else {
+
+    revealElements.forEach((element) => {
+      element.classList.add("visible");
+    });
+
+  }
+
+  /* =======================================
+     ANIMATED STATISTICS
+  ======================================= */
+
+  const stats = document.querySelectorAll(".stat-number");
+
+  function animateStat(element) {
+
+    const target = Number(element.dataset.target) || 0;
+
+    if (reducedMotion) {
+      element.textContent = target;
+      return;
+    }
+
+    const start = performance.now();
+    const duration = 1200;
+
+    function frame(time) {
+
+      const progress = Math.min(
+        (time - start) / duration,
+        1
+      );
+
+      const eased = 1 - Math.pow(1 - progress, 3);
+
+      element.textContent = Math.round(target * eased);
+
+      if (progress < 1) {
+        requestAnimationFrame(frame);
+      }
+
+    }
+
+    requestAnimationFrame(frame);
+
+  }
+
+  if ("IntersectionObserver" in window) {
+
+    const statObserver = new IntersectionObserver(
+      (entries, observer) => {
+
+        entries.forEach((entry) => {
+
+          if (entry.isIntersecting) {
+
+            animateStat(entry.target);
+            observer.unobserve(entry.target);
+
+          }
+
+        });
+
+      }
+    );
+
+    stats.forEach((stat) => {
+      statObserver.observe(stat);
+    });
+
+  } else {
+
+    stats.forEach(animateStat);
+
+  }
+
+  /* =======================================
+     BACK TO TOP
+  ======================================= */
+
+  const backToTop = $("backToTop");
+
+  function handleScroll() {
 
     backToTop?.classList.toggle(
       "show",
-      window.scrollY > 450
+      window.scrollY > 400
     );
 
-  };
+    updateActiveSection();
 
-  window.addEventListener(
-    "scroll",
-    updateBackToTop,
-    { passive: true }
-  );
+  }
+
+  let scrollPending = false;
+
+  window.addEventListener("scroll", () => {
+
+    if (scrollPending) return;
+
+    scrollPending = true;
+
+    requestAnimationFrame(() => {
+
+      handleScroll();
+      scrollPending = false;
+
+    });
+
+  }, { passive: true });
 
   backToTop?.addEventListener("click", () => {
 
@@ -574,237 +810,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   });
 
-  updateBackToTop();
-
-  /* Scroll progress indicator */
-
-  const scrollProgress = document.createElement("div");
-
-  scrollProgress.className = "scroll-progress";
-
-  scrollProgress.setAttribute("aria-hidden", "true");
-
-  document.body.appendChild(scrollProgress);
-
-  const updateScrollProgress = () => {
-
-    const maxScroll =
-      document.documentElement.scrollHeight -
-      window.innerHeight;
-
-    const percent = maxScroll > 0
-      ? (window.scrollY / maxScroll) * 100
-      : 0;
-
-    scrollProgress.style.width =
-      `${Math.min(100, Math.max(0, percent))}%`;
-
-  };
-
-  window.addEventListener(
-    "scroll",
-    updateScrollProgress,
-    { passive: true }
-  );
-
-  window.addEventListener(
-    "resize",
-    updateScrollProgress,
-    { passive: true }
-  );
-
-  updateScrollProgress();
-
-  /* Active navigation link */
-
-  const sections = $$("main section[id]");
-
-  const navigationLinks = $$("#navMenu a[href^='#']");
-
-  if (
-    "IntersectionObserver" in window &&
-    sections.length &&
-    navigationLinks.length
-  ) {
-
-    const sectionObserver = new IntersectionObserver(
-      entries => {
-
-        entries.forEach(entry => {
-
-          if (!entry.isIntersecting) return;
-
-          navigationLinks.forEach(link => {
-
-            link.classList.toggle(
-              "active",
-              link.getAttribute("href") ===
-                `#${entry.target.id}`
-            );
-
-          });
-
-        });
-
-      },
-      {
-        rootMargin: "-30% 0px -60% 0px",
-        threshold: 0
-      }
-    );
-
-    sections.forEach(section => {
-      sectionObserver.observe(section);
-    });
-
-  }
-
-  /* Smooth in-page links */
-
-  $$("a[href^='#']").forEach(link => {
-
-    link.addEventListener("click", event => {
-
-      const selector = link.getAttribute("href");
-
-      if (!selector || selector === "#") return;
-
-      const target = document.querySelector(selector);
-
-      if (!target) return;
-
-      event.preventDefault();
-
-      target.scrollIntoView({
-        behavior: reducedMotion ? "auto" : "smooth",
-        block: "start"
-      });
-
-      if (navMenu?.contains(link)) closeMenu();
-
-    });
-
-  });
-
-  /* External links */
-
-  $$('a[target="_blank"]').forEach(link => {
-
-    link.setAttribute("rel", "noopener noreferrer");
-
-  });
-
-  /* Welcome voice */
-
-  const welcomeButton = $("#welcomeVoiceBtn");
-
-  const voiceStatus = $("#voiceStatus");
-
-  let welcomeSpoken = false;
-
-  const speakWelcome = () => {
-
-    if (
-      !("speechSynthesis" in window) ||
-      !("SpeechSynthesisUtterance" in window)
-    ) {
-
-      if (voiceStatus) {
-
-        voiceStatus.textContent =
-          "Voice playback is not supported by this browser.";
-
-      }
-
-      return;
-
-    }
-
-    window.speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(
-      "Welcome to Emtiaz Official Website."
-    );
-
-    utterance.lang = "en-US";
-
-    utterance.rate = 0.92;
-
-    utterance.pitch = 1;
-
-    utterance.onstart = () => {
-
-      if (voiceStatus) {
-        voiceStatus.textContent = "Playing welcome message…";
-      }
-
-    };
-
-    utterance.onend = () => {
-
-      if (voiceStatus) {
-        voiceStatus.textContent = "Welcome message finished.";
-      }
-
-    };
-
-    utterance.onerror = () => {
-
-      if (voiceStatus) {
-
-        voiceStatus.textContent =
-          "Tap the button to play the welcome message.";
-
-      }
-
-    };
-
-    window.speechSynthesis.speak(utterance);
-
-    welcomeSpoken = true;
-
-  };
-
-  welcomeButton?.addEventListener("click", speakWelcome);
-
-  const firstInteraction = () => {
-
-    if (welcomeSpoken) return;
-
-    speakWelcome();
-
-    document.removeEventListener(
-      "pointerdown",
-      firstInteraction
-    );
-
-    document.removeEventListener(
-      "keydown",
-      firstInteraction
-    );
-
-  };
-
-  document.addEventListener(
-    "pointerdown",
-    firstInteraction,
-    { once: true }
-  );
-
-  document.addEventListener(
-    "keydown",
-    firstInteraction,
-    { once: true }
-  );
-
-  /* Page ready marker */
-
-  window.addEventListener("load", () => {
-
-    document.body.classList.add("page-loaded");
-
-  }, { once: true });
-
-  console.log("Emtiaz Official — website scripts ready.");
+  handleScroll();
 
 });
