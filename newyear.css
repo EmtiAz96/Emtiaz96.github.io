@@ -1,128 +1,262 @@
-/* EMTIAZ OFFICIAL — NEW YEAR EFFECT */
+/* =========================================
+   EMTIAZ OFFICIAL
+   NEW YEAR CELEBRATION
+========================================= */
+
+#ny-screen,
+#ny-screen * {
+  box-sizing: border-box;
+}
 
 #ny-screen {
   position: fixed;
   inset: 0;
-  z-index: 99999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  z-index: 100000;
+  display: grid;
+  place-items: center;
   overflow: hidden;
-  text-align: center;
+  isolation: isolate;
+
   background:
-    radial-gradient(circle at center, #142844, #030711);
-  color: #fff;
-  opacity: 1;
-  transition: opacity 1s ease;
+    radial-gradient(
+      ellipse at 50% 35%,
+      #24134d 0%,
+      #0c102b 42%,
+      #030510 100%
+    );
+
+  color: #ffffff;
+  font-family: "Segoe UI", Arial, sans-serif;
 }
 
-#ny-screen.ny-hide {
-  opacity: 0;
+#ny-screen[hidden] {
+  display: none !important;
+}
+
+#ny-fireworks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
+  z-index: 0;
 }
 
 .ny-content {
   position: relative;
   z-index: 2;
-  padding: 24px;
-  animation: ny-appear 1.5s ease forwards;
+  width: min(900px, 90%);
+  padding: 25px 12px;
+  text-align: center;
+  pointer-events: none;
 }
 
-.ny-title {
-  margin: 0;
-  font-size: clamp(2.5rem, 9vw, 7rem);
+.ny-badge {
+  display: inline-block;
+  padding: 8px 20px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e4dcff;
+  font-size: clamp(0.75rem, 2vw, 1rem);
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.ny-heading {
+  margin: 0 0 18px;
+  color: #ffffff;
+  font-size: clamp(2.2rem, 8vw, 6rem);
   font-weight: 900;
-  line-height: 1.1;
-  background: linear-gradient(
-    90deg,
-    #00d4ff,
-    #a58aff,
-    #ffcf67,
-    #00e6a8
-  );
-  color: transparent;
-  background-clip: text;
-  -webkit-background-clip: text;
-}
-
-.ny-name {
-  margin: 16px 0;
-  font-size: clamp(1.8rem, 6vw, 4rem);
-  font-weight: 800;
-  color: #00d4ff;
-  text-shadow: 0 0 24px rgba(0, 212, 255, .5);
-}
-
-.ny-message {
-  margin: 12px auto;
-  max-width: 600px;
-  font-size: clamp(1rem, 3vw, 1.5rem);
-  color: #eef5ff;
+  line-height: 1.05;
+  text-shadow:
+    0 0 18px rgba(0, 210, 255, 0.5),
+    0 0 40px rgba(166, 60, 255, 0.35);
 }
 
 .ny-year {
-  margin: 15px 0;
-  font-size: clamp(3rem, 12vw, 8rem);
+  display: block;
+  font-size: clamp(3rem, 13vw, 9rem);
   font-weight: 900;
-  color: #ffcf67;
-  text-shadow: 0 0 30px rgba(255, 207, 103, .45);
+  line-height: 1.1;
 }
 
-.ny-particle {
-  position: absolute;
-  top: -20px;
-  width: 8px;
-  height: 14px;
-  border-radius: 3px;
-  pointer-events: none;
-  animation: ny-fall linear forwards;
+.ny-rgb {
+  background: linear-gradient(
+    90deg,
+    #ff3864,
+    #ffbf47,
+    #7dff73,
+    #00e5ff,
+    #7885ff,
+    #e34bff,
+    #ff3864
+  );
+
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: nyRainbow 5s linear infinite;
+}
+
+@keyframes nyRainbow {
+  from {
+    background-position: 0% 50%;
+  }
+
+  to {
+    background-position: 300% 50%;
+  }
+}
+
+.ny-name {
+  display: block;
+  margin: 18px 0;
+  font-size: clamp(3rem, 12vw, 8rem);
+  font-weight: 900;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  animation: nyNameEnter 0.7s ease both;
+}
+
+@keyframes nyNameEnter {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.8);
+    filter: blur(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.ny-message {
+  margin: 15px auto;
+  max-width: 620px;
+  color: #e0e6ff;
+  font-size: clamp(1rem, 3vw, 1.4rem);
+  line-height: 1.6;
+}
+
+.ny-special {
+  color: #ffe6a2;
+  text-shadow:
+    0 0 12px rgba(255, 191, 71, 0.7),
+    0 0 32px rgba(255, 75, 173, 0.5);
+}
+
+.ny-progress {
+  width: min(300px, 80%);
+  height: 5px;
+  margin: 24px auto 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.ny-progress span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    #00e5ff,
+    #a855f7,
+    #ff3d9a
+  );
+  transition: width 0.4s ease;
 }
 
 .ny-close {
   position: absolute;
-  top: 20px;
-  right: 20px;
   z-index: 3;
-  width: 42px;
-  height: 42px;
-  border: 1px solid rgba(255, 255, 255, .3);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .1);
+  top: 18px;
+  right: 18px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 10px 17px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 30px;
+
+  background: rgba(20, 22, 50, 0.8);
   color: white;
-  font-size: 24px;
+  font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 
-@keyframes ny-appear {
-  from {
-    opacity: 0;
-    transform: scale(.85) translateY(20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
+.ny-close:hover {
+  background: rgba(70, 55, 120, 0.9);
 }
 
-@keyframes ny-fall {
-  from {
-    transform: translateY(-20px) rotate(0deg);
-    opacity: 1;
+.ny-close:focus-visible,
+.ny-replay:focus-visible {
+  outline: 3px solid #00e5ff;
+  outline-offset: 4px;
+}
+
+.ny-replay {
+  position: fixed;
+  bottom: 20px;
+  left: 16px;
+  z-index: 950;
+
+  padding: 10px 15px;
+  border: 1px solid rgba(150, 130, 255, 0.5);
+  border-radius: 30px;
+
+  background: #171b3b;
+  color: #ffffff;
+  font: 600 0.85rem "Segoe UI", Arial, sans-serif;
+  box-shadow: 0 5px 22px rgba(100, 70, 255, 0.25);
+  cursor: pointer;
+}
+
+.ny-replay[hidden] {
+  display: none !important;
+}
+
+body.ny-open {
+  overflow: hidden;
+}
+
+@media (max-width: 600px) {
+
+  .ny-content {
+    width: 94%;
   }
 
-  to {
-    transform: translateY(110vh) rotate(720deg);
-    opacity: .3;
+  .ny-close {
+    top: 12px;
+    right: 12px;
   }
+
+  .ny-replay {
+    bottom: 14px;
+    left: 10px;
+    font-size: 0.75rem;
+  }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ny-particle {
-    display: none;
-  }
 
-  .ny-content {
+  .ny-rgb,
+  .ny-name {
     animation: none;
   }
+
+  .ny-progress span {
+    transition: none;
+  }
+
 }
