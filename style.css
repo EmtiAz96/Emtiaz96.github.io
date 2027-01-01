@@ -1509,3 +1509,27 @@ textarea:focus-visible {
         box-shadow: 0 0 30px rgba(16,185,129,0.9);
     }
 }
+.special-person-rgb {
+    text-align: center;
+    font-size: 26px;
+    font-weight: bold;
+    background: linear-gradient(
+        90deg,
+        red, yellow, lime, cyan,
+        blue, magenta, red
+    );
+    background-size: 400% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: specialPersonRGB 5s linear infinite;
+}
+
+@keyframes specialPersonRGB {
+    from {
+        background-position: 0% 50%;
+    }
+    to {
+        background-position: 400% 50%;
+    }
+}
